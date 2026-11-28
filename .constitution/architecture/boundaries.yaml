@@ -70,7 +70,7 @@ boundaries:
     inputs:
       - Membership, state, and detached-launch changes
     outputs:
-      - "The restored tree, with every session that was active at the last write marked interrupted"
+      - The restored tree, with active work marked paused after an orderly close or interrupted after a crash
     depends_on: [Root conversation record]
     trust_boundary: false
     certainty: assumed
