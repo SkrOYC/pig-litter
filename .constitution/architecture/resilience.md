@@ -32,7 +32,7 @@ Pig Litter is tooling that runs inside an operator's terminal session. Its cross
 
 - **One writer per tree.** The tree coordinator serializes every admission and state change, so two launches or wakes can't both take the last slot. This serves NFC-04.
 - **A slot is freed only on confirmation.** A session's slot is released when the session host confirms its turn has ended, not when a pause or stop is requested.
-- **Record before answering.** The tree coordinator writes a new child or a detached launch to the tree record before the launch call returns, so an admitted session can't be lost to a crash that follows the answer.
+- **Record before acknowledging.** A persistent root records a child admission or a detached launch before returning success. Recovery includes an acknowledged launch even when a crash precedes its first turn.
 - **Restore is conservative.** A session recorded as active is restored as interrupted after a crash and as paused after an orderly end. Nothing resumes by itself.
 - **Pending steers aren't durable.** A steer accepted for an active session and not yet delivered is lost if the process dies. Handbacks that were not yet delivered are also lost, and the parent learns of the child through the recovery notice.
 

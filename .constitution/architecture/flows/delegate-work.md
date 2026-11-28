@@ -23,19 +23,24 @@ sequenceDiagram
     O->>T: admit launch
     T->>C: resolve tools and writer declaration
     T->>T: check slots, depth, name, directory, permissions
-    T-->>O: admitted, or rejected with the reason
-    O-->>P: launch status
-    T->>H: create child and start its first turn
-    T->>T: record the child in the tree record
-    H-->>T: turn ended with a final response or a failure
-    T->>S: handback when the child has no active children
-    S->>H: deliver the labeled handback to the parent
-    H-->>P: handback after running tool calls, or as a new turn
+    alt admission checks pass
+        T->>T: record admission
+        T-->>O: admitted
+        O-->>P: launch accepted
+        T->>H: create child and start its first turn
+        H-->>T: turn ended with a final response or a failure
+        T->>S: handback when the child has no active children
+        S->>H: deliver the labeled handback to the parent
+        H-->>P: handback after running tool calls, or as a new turn
+    else admission fails
+        T-->>O: rejection reason
+        O-->>P: launch rejected
+    end
 ```
 
 ## Rules
 
-- The launch call answers before the child does any work. Every problem that can be checked before the child exists is a rejection of the call.
+- The launch call answers before the child does any work. A persistent root records the admission before returning success. Reject a launch when a checkable input or limit prevents admission.
 - The child's tools are the parent's permissions narrowed by the profile. The profile declares whether the role writes.
 - The parent already holds a slot while its child is active, so the handback wakes an idle or paused parent without a new admission.
 - A handback is delivered whole and carries the child as its origin.
@@ -45,4 +50,4 @@ sequenceDiagram
 - **The launch is rejected.** The parent gets the reason in the launch status and no child exists.
 - **The child's first turn can't start or its turn fails.** The tree coordinator marks the child finished and the parent receives a failure handback. The child stays reachable, so the parent can message it to try again.
 - **The child finishes while it has active children.** No handback is sent. The child's own children wake it later, and the handback follows the turn in which it has none active.
-- **The root's process ends before the handback.** The tree record restores the child as interrupted, and the parent receives the recovery notice described in the halt and recovery flow.
+- **The root crashes after acknowledging a launch.** Restore the interrupted child even if its first turn never started. The parent receives the notice at the input boundary in the [halt and recovery flow](halt-and-recover-tree.md).

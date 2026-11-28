@@ -20,7 +20,7 @@ stateDiagram-v2
     Crashed --> Open: operator reopens the root
     state Open {
         [*] --> Restoring
-        Restoring --> Running: tree record applied, notices sent
+        Restoring --> Running: tree restored
     }
 ```
 
@@ -29,13 +29,13 @@ stateDiagram-v2
 - Every dependent child lives in the root's process. Ending the root ends every live turn in the tree, and the tree record keeps each session's membership, parent, name, directory, profile, and state.
 - While the root is closed or crashed, the peer gateway is down. Nothing in the tree is listed or reachable, and a send to the root fails.
 - On reopen after an orderly end, sessions that were active come back paused. On reopen after a crash, sessions that were active come back interrupted.
-- After a crash, each parent of an interrupted child receives a labeled notice from Pig Litter that names those children. The notice travels through steer delivery in interactive and headless runs.
-- Nothing resumes by itself. A steer from its parent wakes a restored child in the same conversation, subject to admission.
+- After a crash, retain a labeled notice for each parent of an interrupted child. Deliver it with the recipient's next message from its owner. A root's owner is the human operator. A dependent session's owner is its immediate parent. This rule applies in interactive and headless runs.
+- Reopening restores state and waits for input. A steer from its parent wakes a restored child in the same conversation, subject to admission.
 - To stop work for good, the operator tells the root to stop its children.
 
 ## Failure path
 
 - **The root runs without a persisted conversation.** No tree record exists, and the tree is lost when the root ends. Pig Litter states this limitation when such a root first launches a child.
-- **The tree record's last write is older than the crash.** A session launched after that write is absent from the restored tree. Its conversation remains with the host and isn't reachable through Pig Litter.
+- **The root crashes before writing an admission.** Recover the admissions in the tree record. An acknowledged launch has a record even if the crash precedes the child's first turn.
 - **A child's stored conversation can't be reopened.** The child is restored as interrupted, and a steer to it fails with the reason.
 - **A steer accepted before the crash wasn't delivered.** It is lost. The sender was told only that it was accepted.

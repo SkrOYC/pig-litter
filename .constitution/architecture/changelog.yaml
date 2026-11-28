@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.2
+    date: 2026-11-28
+    fixed:
+      - Clarify which launches survive a crash and when recovered sessions receive interruption notices.
+      - Align the tree record boundary with the different outcomes for orderly close and crash.
+    by: stage
+    upstream:
+      prd: v0.1.0
   - version: v0.0.1
     date: 2026-11-25
     added:
