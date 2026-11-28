@@ -2,12 +2,13 @@
 
 Store Pig Litter coordination metadata in native custom entries in the root conversation. Use the Go definitions in the `persistence.go` file as the versioned format. Each child uses a PiG session log for its own conversation. An ephemeral root keeps coordination state in memory and reports the recovery limit at launch. [Native conversation storage decision](../adrs/ADR-0003-native-conversation-storage.md)
 
-| Record | Shared fields |
-| --- | --- |
-| Root identity | `formatVersion`, `rootId` from the PiG conversation, and information that distinguishes clean close from interrupted execution. |
-| Dependent child | `childId`, PiG `sessionId` and locator when assigned, immediate `parentId`, `name`, `cwd`, lifecycle `state`, and launch profile. |
-| Launch profile | Original system instructions, resolved tool permissions and writer declaration, model, and reasoning effort. |
-| Detached launch | `launchId`, peer conversation ID, original process identity, and private stop grant. |
-| Pending interruption notice | Notice ID, recipient identity, and interrupted child identities. Deliver the notice on the recipient's next owner input. |
+Each custom entry carries integer `formatVersion`, string `rootId`, a string `kind`, and its payload. The table defines the fields shared by admission, recovery, and detached stop.
 
-Preserve an acknowledged launch before exposing its result. On reopen, verify that a saved conversation locator refers to the intended PiG session. Restore cleanly halted work as paused. Surface interrupted work with the owner-gated notice. Only the coordinator writes tree metadata. Pending steers and undelivered handbacks stay in memory. [Halt and recovery flow](../../architecture/flows/halt-and-recover-tree.md) [Architecture resilience](../../architecture/resilience.md)
+| Kind | Shared payload fields |
+| --- | --- |
+| `root` | `state` is `open` or `closed`. A persisted `closed` state marks orderly close. |
+| `child` | String `childId`, `parentId`, `name`, `cwd`, and lifecycle `state`. `sessionId` and `sessionFile` are strings when assigned. The `profile` object stores string `instructions`, `model`, and `reasoningEffort`, a list of string `tools`, and boolean `writes` as resolved at launch. |
+| `detached` | The launch record defined by the [detached process contract](../contracts/detached-process.md), keyed by `launchId`. |
+| `notice` | String `noticeId`, string `recipientId`, list of string `childIds`, and boolean `delivered`. The recipient's next owner input carries a pending notice. |
+
+The coordinator appends admission metadata before exposing a successful result. Recovery reads native PiG entries in order and applies the latest metadata for each identity in the root. Verify that a saved session locator refers to the intended PiG conversation. Restore cleanly halted work as paused. Surface interrupted work with the owner-gated notice. Pending steers and undelivered handbacks stay in memory. [Halt and recovery flow](../../architecture/flows/halt-and-recover-tree.md) [Architecture resilience](../../architecture/resilience.md)

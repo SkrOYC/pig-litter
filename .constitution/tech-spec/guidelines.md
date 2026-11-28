@@ -1,4 +1,5 @@
 ---
+# RUN_DIR is a fresh directory owned by one verification run.
 verification_commands:
   - name: test
     label: Repository Go tests, race checks, vet, and builds
@@ -106,9 +107,21 @@ live_verification:
     drive: Open the session list, select a nested child, follow a response and tool state, and submit a steer. Close the view and confirm focus returns to the root.
     drive_kind: manual
     evidence:
-      kind: screenshot
-      ref: RUN_DIR/child-overlay.png
+      kind: file
+      ref: RUN_DIR/child-overlay.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup child-overlay RUN_DIR
+    exists: false
+    owner: PL-V001
+  - name: settings-resolution
+    surface: other
+    launch: scripts/verify-pig-litter/stock.sh launch settings-resolution RUN_DIR
+    doctor: scripts/verify-pig-litter/stock.sh doctor settings-resolution RUN_DIR
+    drive: scripts/verify-pig-litter/stock.sh drive settings-resolution RUN_DIR
+    drive_kind: command
+    evidence:
+      kind: file
+      ref: RUN_DIR/settings-resolution.jsonl
+    cleanup: scripts/verify-pig-litter/stock.sh cleanup settings-resolution RUN_DIR
     exists: false
     owner: PL-V001
   - name: local-peer-exchange
@@ -127,7 +140,7 @@ live_verification:
     surface: json
     launch: scripts/verify-pig-litter/stock.sh launch claude-code-peer-exchange RUN_DIR
     doctor: scripts/verify-pig-litter/stock.sh doctor claude-code-peer-exchange RUN_DIR
-    drive: Start a disposable Claude Code session. Verify discovery, one message in each direction, and a receiver hold or refusal when available.
+    drive: Start a disposable Claude Code session. Exchange messages in both directions, steer during a tool batch, and correlate a hold or refusal that wakes an idle sender. Record the permission classes and any unsupported case.
     drive_kind: manual
     evidence:
       kind: file
@@ -204,21 +217,35 @@ The `scripts/test-pig-litter.sh` file exists and exercises the current repositor
 
 ## Verification recipes
 
-Use `RUN_DIR` as a fresh directory owned by the verification invocation. The planned verifier prepares isolated profiles, work directories, and fixture sessions. Give settings tests an isolated user configuration directory. Its `doctor` step confirms the released host, candidate registration, and readiness for the recipe. Its `cleanup` step closes the sessions and removes resources it owns. Stage 4 assigns the reserved verification owner `PL-V001` to the creator of that entry point.
+The planned verifier uses `RUN_DIR` for isolated profiles, work directories, and evidence. Use `PIG_CODING_AGENT_DIR` for the host profile. Give settings tests an isolated user configuration directory and keep test peers and panes scoped to the run. The `doctor` step checks the released host build and the recipe prerequisites. For an early probe, confirm registration of the thin fixture. For acceptance, confirm the exact candidate and required operations. Record which phase and platform produced the result. The `cleanup` step closes sessions and removes resources owned by the run. Stage 4 assigns `PL-V001` to the creator of the verification entry point.
 
 Use the release's test-only provider for deterministic checks on 0.8.0. In an isolated profile with `PIG_TEST_FAUX=1`, the published Linux x64 binary returned `stock` for `reply with exactly: stock`. The archive matched the release asset digest. The `pig version` command identified commit `73585394f40cde45fd40889db265179ac3c2af99`. This check establishes the fixture entry point. The following recipes verify Pig Litter behavior. [PiG 0.8.0 fixture registration](https://github.com/MichaelKinsy/PiG/blob/v0.8.0/coding/test_faux_enable.go) [PiG 0.8.0 fixture responses](https://github.com/MichaelKinsy/PiG/blob/v0.8.0/ai/test_faux.go)
 
-| Recipe | Observation |
+Each recipe needs a readiness observation and enough evidence to reproduce its result.
+
+| Recipe | Readiness | Observation to record |
+| --- | --- | --- |
+| `stock-install` | Clean profile and the exact candidate source from the [install contract](contracts/package-install.md). | Package validation, install and fresh-session registration. Record the candidate commit, source, host build, tools, and command on each runner. |
+| `headless-hold` | Persisted print root and a child held at a known tool boundary. | The root stays alive, handles the message in the same conversation, and exits when the tree goes idle. Record cancellation during the hold and repeat on macOS. |
+| `dependent-sessions` | Root, child, and grandchild with separate fixture directories. A tool-start signal identifies the steer boundary. | Record the chosen model, the permitted tool running in the child directory, steer order, failure handback, and the applicable authority, admission, and wait cases. |
+| `tree-recovery` | Persisted root ID, and signals for launch acknowledgement and first child turn. | Reopen after orderly close and crash, including a crash between acknowledgement and first turn. Record paused or interrupted state, stable child identity, original profile, and notice delivery on owner input. |
+| `child-overlay` | Interactive terminal with a live nested child. | Capture tool status and conversation display. Record the operator label and actual steer delivery, a refused steer to a stopped child, and restored editor focus. A screenshot can supplement the event record. |
+| `settings-resolution` | Isolated user and project files with conflicting values and profiles. | Record trusted and untrusted resolution, whole-profile replacement, and a malformed-file error. Edit files while a root is open. Verify its snapshot, the settings after reopen, and independent settings in a detached root. |
+| `local-peer-exchange` | Two run-owned stock roots and discoverable endpoints. | Record messages, unconfirmed writes, and notices correlated by ID. Reopen the launcher and send to its saved address. Exercise offline, invalid, and oversized sends. |
+| `claude-code-peer-exchange` | A working released Claude Code session with local messaging and a stock PiG root. | Record version, both directions, delivery during a tool batch, and receiver policy and sender wake for a correlated later notice. Identify unsupported or untested cases. This check follows the separately scoped Claude Code policy. |
+| `detached-stop` | Live background process, restartable launcher, and a second unrelated root. | Record survival across launcher exit, rejection of an unrelated root's stop, verified original-process exit after the launcher restarts, and the reopened replacement surviving the old grant. |
+| `detached-pane` | Dedicated tmux server or a real iTerm2 window with Automation permission. | Record pane host version, launch, stop, failure fallback, and cleanup. Confirm an unrelated pane stays open. |
+
+Use the following cases when measuring the product constraints. Add the observed result to the named recipe's evidence.
+
+| Constraint | Required cases |
 | --- | --- |
-| `stock-install` | Validate the Package, run install validation, install in a clean profile, and start a session. Observe the registered tools and command on each native runner. |
-| `headless-hold` | In Linux print mode, keep the root alive during dependent work, handle a child message in the same conversation, and exit after the tree goes idle. Repeat for abort during the hold and on macOS as separate observations. |
-| `dependent-sessions` | Launch and steer through stock agent tools. Check a permitted parent-only tool in the child directory, the chosen model, blocked direct and indirect tools, and immediate-parent controls. Exercise nested capacity, writer-directory conflicts, a queued child message ending a wait, and failure handback. |
-| `tree-recovery` | Test clean close and abrupt process exit, including an exit after launch acknowledgement and before the first child turn. Reopen through ordinary PiG commands. Check the original profile, child identity, and notice on the next owner input. |
-| `child-overlay` | Follow a live nested child in an interactive terminal with compact tool state. Steer it from the view and verify the operator label, stopped state, and return to the root editor. |
-| `local-peer-exchange` | Exchange messages between two stock PiG roots. Observe unconfirmed writes and correlated receiver status. Close and reopen the launcher conversation and use its saved address. Exercise offline, invalid, and oversized sends. |
-| `claude-code-peer-exchange` | Observe discovery and exchange in both directions. Record Claude Code version and known gaps for the session under test. This recipe requires a working Claude Code session. |
-| `detached-stop` | Keep a background detached root alive across launcher exit, then stop it from the restarted launcher during active work. Confirm original-process exit and rejection of the old authority against a reopened replacement. |
-| `detached-pane` | Verify actual pane launch and native stop in tmux and iTerm2. Record the pane host version and test fallback, owned cleanup, and preservation of unrelated panes. A real iTerm2 terminal with Automation permission is required for its live result. |
+| `NFC-01` | `stock-install`, `dependent-sessions`, `headless-hold`, `local-peer-exchange`, `detached-stop`, `detached-pane`, and `child-overlay` cover applicable stock Linux and macOS modes. |
+| `NFC-02` | In `dependent-sessions`, exercise excluded direct and indirect calls at each depth. Attempt lifecycle control from an ancestor or other session, and detached launch from a dependent child. In `detached-stop`, attempt stop from an unrelated root. Require zero unauthorized calls or actions. |
+| `NFC-03` | In `dependent-sessions` and `local-peer-exchange`, call state, discovery, and lifecycle tools as an immediate parent, ancestor, launcher, and peer where applicable. Count private transcript entries and traces returned by tools. Require zero. |
+| `NFC-04` | In `dependent-sessions`, race launches and wakes at capacity and depth. Cover active roots, waiting parents, idle ancestors of active children, and wakes that require multiple ancestor slots. Check equal, nested, and sibling directories and the writer exemptions. Require zero out-of-policy admissions. |
+| `NFC-05` | In `dependent-sessions`, wait on a specific child. Cover a queued or later message, handback, selected child crash or stop, an inactive child, an unrelated steer, timeout above the maximum, and expiration. Check return status and delivery through steer. |
+| `NFC-06` | In `local-peer-exchange` and `detached-stop`, exercise unavailable targets, unsupported interactions, and a successful socket write with no receipt. Record the reason or uncertainty and the absence of automatic retry. |
 
 ## Checks before dependent implementation
 
@@ -233,6 +260,6 @@ Run the following probes at the earliest point where the relevant released inter
 | Can a stock terminal render and steer a child? | Use `child-overlay` with a minimal live child. Observe input, redraw, and focus. | Interactive child overlay. |
 | Does the local address resolve across reopen? | Use `local-peer-exchange` with the same saved launcher address before close and after reopen. | Detached reply addressing and peer gateway integration. |
 
-## Upstream recovery wording
+## Recovery requirements
 
-The architecture recovery flow distinguishes a clean close from a crash. The BND-05 summary describes only the interrupted result. Route the summary and recovery notice timing to Architecture. The interview also requires reporting acknowledged launches interrupted before their first turn. Stage 4 must preserve those rulings when it sequences recovery work. [Tree record boundary](../architecture/boundaries.yaml#L65-L77) [Recovery flow](../architecture/flows/halt-and-recover-tree.md) [Interview handoff](../reports/2026-11-27-interview-techspec.md#handoff-to-the-techspec-decisions-pass)
+Architecture `v0.0.2` distinguishes orderly close from a crash and specifies when to deliver a recovery notice. The release check must cover an acknowledged launch interrupted before its first turn. [Tree record boundary](../architecture/boundaries.yaml#L65-L77) [Recovery flow](../architecture/flows/halt-and-recover-tree.md)

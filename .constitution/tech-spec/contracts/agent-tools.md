@@ -2,15 +2,19 @@
 
 Use the Go SDK's tool registration and JSON input schemas. Each call binds the actual agent session to the operation before validating the target. The caller's relationship to a target determines the result. Carry request identifiers and statuses through the Go declarations in the `operations.go` file.
 
-| Operation | Shared fields and meaning |
-| --- | --- |
-| `litter_spawn` | Accept `brief`, `name`, `cwd`, and optional `model`, `reasoningEffort`, and `profile`. Successful admission returns `childId` before the first turn. A later failure reaches the parent as a failure handback. |
-| `litter_message` | Accept `target` and `text`. Target kind is `child`, `parent`, or `peer`. A child target carries `childId` and a peer target carries `address`. Return the known handoff outcome and a reason for failure. |
-| `litter_wait` | Accept `childId` and required `timeoutMs` in milliseconds. Report `message`, `handback`, `inactive`, `interrupted`, `stopped`, or `timeout`. Route the content through steer delivery. A pending eligible message satisfies the wait immediately. |
-| `litter_state`, `litter_pause`, and `litter_stop` | Accept `childId`. Return state or the outcome. The stop request accepts `cascade` as an explicit acknowledgement when descendants would end. |
-| `litter_peers` | Return eligible local peers with a `name`, `address`, and coarse `activity` when available. Only roots can call this operation. |
-| `litter_spawn_detached` | Accept the launch inputs and return `launchId`, the conversation `address`, and `form` of `pane` or `background`. The caller must be a root. |
-| `litter_stop_detached` | Accept `launchId` from the caller's launch record and `cascade` acknowledgement. Report confirmed exit, an already ended process, or the observed failure. The caller's authority is scoped to the original launch. |
+The table defines the shared inputs and results. Identities and addresses are opaque strings. Launch inputs are strings. `timeoutMs` is a positive integer and `cascade` is a boolean. Inputs are required unless marked optional. Every result has a string `status`. A failed operation returns `failed` with a string `reason`.
+
+| Operation | Inputs | Other statuses and fields |
+| --- | --- | --- |
+| `litter_spawn` | `brief`, `name`, `cwd`. Optional `model`, `reasoningEffort`, and `profile`. | `admitted` with `childId` before the first turn. A later failure reaches the parent as a failure handback. |
+| `litter_message` | `text` and a `target` object. The `kind` is `child`, `parent`, or `peer`. A child target requires `childId`, and a peer target requires `address`. | `accepted` or `sent_unconfirmed`. A peer handoff includes `messageId` for later notices. |
+| `litter_wait` | `childId` and `timeoutMs` in milliseconds. | `message`, `handback`, `inactive`, `interrupted`, `stopped`, or `timeout`. Content follows the steer path. A queued eligible message satisfies the wait immediately. |
+| `litter_state` | `childId`. | `ok` with lifecycle `state`. |
+| `litter_pause` | `childId`. | `paused`. |
+| `litter_stop` | `childId` and optional `cascade`. | `stopped` or `confirmation_required` with integer `affectedCount`. |
+| `litter_peers` | Root caller. | `ok` with a `peers` list. Each item has `name`, `address`, and optional `activity` of `busy` or `idle`. |
+| `litter_spawn_detached` | Root caller. The same launch inputs as `litter_spawn`. | `admitted` with `launchId`, conversation `address`, and `form` of `pane` or `background`. |
+| `litter_stop_detached` | Launching root, `launchId`, and optional `cascade`. | `stopped`, `already_ended`, or `confirmation_required`. Report `stopped` after confirming original-process exit. |
 
 Tool results carry state and outcome metadata. Use the lifecycle states `active`, `paused`, `finished`, `interrupted`, and `stopped`. Count a session with an active descendant toward the active-session limit. The parent receives explicit messages and final responses through steer delivery. The pending steer limit applies to ordinary messages. Handbacks are exempt. [Delegation flow](../../architecture/flows/delegate-work.md) [Child lifecycle flow](../../architecture/flows/control-child-lifecycle.md)
 
