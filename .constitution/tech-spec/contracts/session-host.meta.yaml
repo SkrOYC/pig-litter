@@ -1,0 +1,13 @@
+artifact_path: extensions/pig-litter/adapter.go
+surface: library
+flows:
+  - control-child-lifecycle
+  - coordinate-nested-work
+  - delegate-work
+  - follow-and-steer-child
+  - halt-and-recover-tree
+  - run-constrained-orchestration
+boundaries: [BND-02, BND-03, BND-04, BND-05, BND-08, BND-09]
+certainty: assumed
+assumption: The released Go SDK provides the host interfaces. The preview adapter embeds a runtime and calls preview interfaces.
+settles_when: Stock PiG creates, steers, wakes, observes, aborts, and reopens a child through the SDK while preserving tool authority, model selection, and original profile instructions.

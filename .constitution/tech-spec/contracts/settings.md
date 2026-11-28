@@ -1,0 +1,9 @@
+# Settings and profile contract
+
+Read `litter.yaml` and `litter/<profile>.md` under `~/.config/pig/agent/` and the root project's `.pig/` directory. Use PiG's project trust result to decide whether the project files are eligible. Apply a trusted project settings value over the corresponding user setting. A trusted project profile replaces the whole user profile of the same name. [TechSpec interview rulings](../../reports/2026-11-27-interview-techspec.md#phase-a-rulings) [PiG 0.8.0 project trust API](https://github.com/MichaelKinsy/PiG/blob/v0.8.0/extensions/sdk/context.go#L2509-L2513)
+
+The settings shape carries `concurrency`, `depth`, `max_wait_ms`, `max_pending_steers`, and `peer_messaging`. The maximum wait defaults to 30 minutes. Peer messaging defaults to on. Use the checkout's numeric defaults of four active sessions, depth two, and eight pending steers as the initial settings. The active-session limit applies to the root and its dependents as defined in the architecture.
+
+Use the profile filename for its name. Read a required `writes` declaration, optional `tools` list, and optional default `model` from the YAML front matter. The Markdown body supplies the system instructions. A profile without a tool list inherits the parent's permitted tools. An explicit list can narrow the inherited tool set.
+
+Load once at root start or reopen. A detached process resolves its own configuration. The child receives the effective profile at launch. Retain that version for the lifetime of the child. Report a readable failure on the first Pig Litter operation if a selected configuration file is invalid or unreadable. [Constrained orchestration flow](../../architecture/flows/run-constrained-orchestration.md) [Native conversation storage decision](../adrs/ADR-0003-native-conversation-storage.md)

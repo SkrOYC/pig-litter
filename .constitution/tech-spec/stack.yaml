@@ -1,0 +1,95 @@
+bill_of_materials:
+  - name: PiG
+    role: runtime
+    version: v0.8.0
+    ecosystem: system
+    justification: The released host owns child sessions, conversation persistence, and the interactive terminal.
+    certainty: assumed
+    evidence:
+      kind: external
+      ref: https://github.com/MichaelKinsy/PiG/releases/tag/v0.8.0
+      version: v0.8.0
+      date: 2026-11-28
+      note: Release commit 73585394f40cde45fd40889db265179ac3c2af99.
+    assumption: The first stock release uses this host. Qualify the extension against the released binaries on the declared platforms.
+  - name: github.com/MichaelKinsy/PiG/extensions/sdk
+    role: library
+    version: v0.8.0
+    ecosystem: go
+    justification: Use the released child, model, session, tool, and terminal APIs.
+    certainty: assumed
+    evidence:
+      kind: external
+      ref: https://github.com/MichaelKinsy/PiG/blob/73585394f40cde45fd40889db265179ac3c2af99/extensions/sdk/go.mod
+      version: v0.8.0
+      date: 2026-11-28
+      note: The SDK tag resolves to the host release commit 73585394f40cde45fd40889db265179ac3c2af99.
+    assumption: The target SDK replaces the checkout's 0.7.0 pin during implementation.
+  - name: Go toolchain
+    role: language
+    version: go1.27.4
+    ecosystem: go
+    justification: The repository and PiG 0.8.0 release use this toolchain. It satisfies the Go SDK's language version.
+    certainty: settled
+    evidence:
+      kind: repository
+      ref: extensions/pig-litter/go.mod
+      version: go1.27.4
+      date: 2026-11-28
+  - name: go.yaml.in/yaml/v3
+    role: library
+    version: v3.0.6
+    ecosystem: go
+    justification: Reuse the existing YAML parser for settings and profile front matter.
+    certainty: settled
+    evidence:
+      kind: repository
+      ref: extensions/pig-litter/go.sum
+      version: v3.0.6
+      date: 2026-11-28
+  - name: golang.org/x/sys
+    role: library
+    version: v0.49.0
+    ecosystem: go
+    justification: Reuse the locked platform bindings for local process and endpoint identity checks.
+    certainty: settled
+    evidence:
+      kind: repository
+      ref: extensions/pig-litter/go.sum
+      version: v0.49.0
+      date: 2026-11-28
+  - name: tmux
+    role: tooling
+    version: "3.8"
+    ecosystem: system
+    justification: Use the native pane command on a supported terminal. This pin identifies the verification reference version.
+    certainty: assumed
+    evidence:
+      kind: external
+      ref: https://github.com/tmux/tmux/blob/3.8/tmux.1
+      version: "3.8"
+      date: 2026-11-28
+      note: The tagged manual defines pane launch, identity, and status.
+    assumption: Verify pane launch and cleanup through a stock PiG candidate on this version.
+  - name: iTerm2
+    role: tooling
+    version: 3.7.9
+    ecosystem: system
+    justification: Use its native AppleScript pane interface on macOS. This pin identifies the verification reference version.
+    certainty: assumed
+    evidence:
+      kind: external
+      ref: https://iterm2.com/downloads.html
+      version: 3.7.9
+      date: 2026-11-28
+      note: The release page identifies the November 20, 2026 build. Record the installed version in pane evidence.
+    assumption: Verify pane launch, Automation permission, and shutdown in a real iTerm2 session on macOS.
+compatibility_policy:
+  pinning: Verify the exact released host and matching extension SDK. Record release asset digests and Go dependency checksums. Capture the installed pane host version in live results.
+  lockfiles:
+    - extensions/pig-litter/go.mod
+    - extensions/pig-litter/go.sum
+    - scripts/go.mod
+    - scripts/go.sum
+    - devenv.lock
+  upgrade_boundaries: Requalify each host and SDK combination together. Review caller compatibility and root metadata migration before changing an existing Pig Litter schema. Preserve native PiG conversation files through host-supported upgrades.
