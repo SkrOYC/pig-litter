@@ -1,0 +1,15 @@
+artifact_path: extensions/pig-litter/operations.go
+surface: json
+flows:
+  - control-child-lifecycle
+  - coordinate-nested-work
+  - delegate-work
+  - exchange-peer-messages
+  - launch-detached-session
+  - run-constrained-orchestration
+boundaries: [BND-01, BND-02, BND-03, BND-06, BND-07, BND-09]
+companion: agent-tools.md
+pinned: true
+certainty: assumed
+assumption: PiG tool registration carries the target JSON arguments and results. The preview exposes different lifecycle behavior.
+settles_when: Stock PiG exercises launch, send, wait, state, pause, stop, peer listing, and detached operations with the permitted caller and a refused caller.

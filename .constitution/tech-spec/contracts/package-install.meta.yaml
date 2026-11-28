@@ -1,0 +1,8 @@
+artifact_path: package.json
+surface: cli
+flows: [run-constrained-orchestration]
+boundaries: [BND-04, BND-09]
+companion: package-install.md
+certainty: assumed
+assumption: A repository-root PiG Package can distribute the Go extension through standard installation.
+settles_when: A clean stock PiG profile validates and installs the tagged source, then loads the Pig Litter tools and command in a fresh session.

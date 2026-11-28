@@ -1,0 +1,9 @@
+artifact_path: extensions/pig-litter/peer_protocol.go
+surface: json
+flows: [exchange-peer-messages, launch-detached-session]
+boundaries: [BND-03, BND-06, BND-07]
+companion: peer-messaging.md
+pinned: true
+certainty: assumed
+assumption: Protocol 1 discovery and message shapes can interoperate on the declared systems using the released host.
+settles_when: Two stock PiG roots exchange messages and verify stable address resolution across reopen, correlated receiver notices, and failures. A Claude Code session verifies discovery and exchange in both directions.

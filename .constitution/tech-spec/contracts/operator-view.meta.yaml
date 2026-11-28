@@ -1,0 +1,7 @@
+artifact_path: extensions/pig-litter/panel.go
+surface: cli
+flows: [follow-and-steer-child, halt-and-recover-tree, launch-detached-session]
+boundaries: [BND-02, BND-03, BND-04, BND-08]
+certainty: assumed
+assumption: The interactive PiG command can mount a focused live view with operator input on the released host.
+settles_when: An operator lists the tree, follows live child conversation and tool status, and sends a steer from an interactive stock PiG terminal on the declared platforms.

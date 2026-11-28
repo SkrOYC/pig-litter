@@ -1,0 +1,12 @@
+entries:
+  - version: v0.0.1
+    date: 2026-11-28
+    added:
+      - "Pin the initial stock PiG host, SDK, and Go toolchain."
+      - "Record the child host, session persistence, peer messaging, and detached stop decisions."
+      - Map the shipped interfaces and durable tree metadata to code artifacts.
+      - Define contributor checks and the released-host probes needed before dependent implementation.
+    by: stage
+    upstream:
+      prd: v0.1.0
+      architecture: v0.0.1
