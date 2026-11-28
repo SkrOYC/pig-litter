@@ -5,6 +5,7 @@ entries:
       - "Define shared result, peer message, recovery, and detached stop fields."
       - Map the product meters to verification cases and observable evidence.
       - Verify the exact source for pull requests and release candidates.
+      - Verify how the peer protocol reports admission and rejection at handoff.
     by: stage
     upstream:
       prd: v0.1.0

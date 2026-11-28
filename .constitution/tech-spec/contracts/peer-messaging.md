@@ -20,4 +20,6 @@ The gateway shares the following fields with agent operations and detached launc
 | `messageId` | String used to match the send result with any later `held` or `refused` notice. A notice carries the same `messageId` and its `status`. |
 | `status`, `reason` | `accepted` after receiver admission, `sent_unconfirmed` after a write alone, or `failed` with a string `reason`. |
 
+Verify the receipt mapping in the early `local-peer-exchange` probe. Return `accepted` when a compatible receipt for the same `messageId` proves that the receiving gateway admitted the steer. A rejection known at handoff returns `failed` with its reason. When the wire establishes only a successful write, report `sent_unconfirmed` and record the confirmation limit. The send completes without waiting for a model turn.
+
 Publish only roots whose peer setting is on. Validate a live endpoint before routing. Pass incoming content to steer delivery with its peer label. Preserve the sender's permission class when known. A hold or refusal notice can wake an idle sender. [Peer exchange flow](../../architecture/flows/exchange-peer-messages.md) [Peer protocol decision](../adrs/ADR-0005-local-peer-protocol.md)
