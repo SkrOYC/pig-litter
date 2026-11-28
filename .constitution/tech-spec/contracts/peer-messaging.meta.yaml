@@ -6,4 +6,4 @@ companion: peer-messaging.md
 pinned: true
 certainty: assumed
 assumption: Protocol 1 discovery and message shapes can interoperate on the declared systems using the released host.
-settles_when: Two stock PiG roots exchange messages and verify stable address resolution across reopen, correlated receiver notices, and failures. A Claude Code session verifies discovery and exchange in both directions.
+settles_when: Stock PiG roots prove stable address resolution, handoff outcomes, and correlated receiver notices. A released Claude Code session verifies discovery and exchange in both directions, including the conditions in the peer verification recipe.

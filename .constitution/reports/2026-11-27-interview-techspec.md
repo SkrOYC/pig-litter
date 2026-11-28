@@ -37,7 +37,7 @@ The constitution validator passed at the interview baseline. It reported 70 sett
 
 ## Working assumptions
 
-- **Installation.** The owner asked whether PiG already has a straightforward installation path. The interviewer checked the stock PiG 0.7.0 CLI. `pig install <source>` installs a package into PiG's settings, and `pig -e <path>` selects an extension for one run. The interview carries a source package and one documented installation path as the working default. [PiG command line](https://pi-in-go.dev/docs/latest/cli/) [PiG extensions](https://pi-in-go.dev/docs/latest/extensions/)
+- **Installation.** The owner asked whether PiG already has a straightforward installation path. On November 27, the interviewer checked stock PiG 0.7.0. `pig install <source>` installs a PiG Package into PiG's settings, and `pig -e <path>` selects an extension for one run. The working default is one documented source installation path. [PiG 0.7.0 command line](https://github.com/MichaelKinsy/PiG/blob/v0.7.0/docs/site/docs/cli.md) [PiG 0.7.0 extensions](https://github.com/MichaelKinsy/PiG/blob/v0.7.0/docs/site/docs/extensions.md)
 - **Verification cadence.** Keep Linux and macOS on both x64 and arm64 for stock PiG package registration and deterministic smoke checks on pull requests. Use released-host live workflows as release-candidate verification where deterministic checks leave gaps. Contribution checks run without provider credentials. GitHub lists the existing four labels as standard runners for public repositories, checked November 27, 2026. [GitHub-hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories)
 
 ## Repository and host evidence
@@ -58,11 +58,10 @@ Checked November 27, 2026 against the tagged SDK and public platform documentati
 
 ## Peer interoperability findings
 
-- Local peer discovery advertises a display name, session identity, and a Unix socket address. Process identity and endpoint liveness matter because a stale record can outlive the process that published it.
-- Peer protocol 1 carries newline-delimited JSON with a 1 MiB frame limit. The text envelope identifies the sender. A sender can request immediate priority, and the receiver can hold or refuse a message under its inbound permission policy.
-- For a successful local send, Claude Code 2.1.322 returns `success: true` and a `msg_id`. The result tells the sender the message is in the recipient's inbox awaiting a read. The result establishes the handoff. The receiving session determines delivery under its inbound controls.
-- Hold, refusal, and release of a previously held message can arrive as separate notices keyed to the original message ID. The native interactive sender queues a notice as model input that can wake an idle session. The idle wake behavior has source evidence and still needs a live check.
-- Live two-way messaging worked on Linux with Claude Code 2.1.312. The sender permission-class check was also examined for 2.1.322. Delivery during a running tool batch and macOS interoperability still need live verification.
+- Public Claude Code documentation checked November 27, 2026 describes same-account local sockets and the receiver's deliver, hold, and refuse outcomes. [Claude Code message delivery](https://code.claude.com/docs/en/cross-session-messaging#message-delivery) [Claude Code inbox socket](https://code.claude.com/docs/en/cross-session-messaging#the-sessions-inbox-socket)
+- Live Linux observations on November 3, 2026 established two-way messaging with Claude Code 2.1.312. The observed protocol 1 format uses newline-delimited JSON and a 1 MiB frame limit. Discovery carries a session ID, display name, process identity, and socket address. The text envelope identifies the sender, and the wire can request immediate priority.
+- Inspection of Claude Code 2.1.322 on November 27, 2026 confirmed the sender permission-class check. A successful local send returns `success: true` and `msg_id`, with text saying that the message awaits a read in the recipient's inbox.
+- The same 2.1.322 inspection found separate notice frames for hold, refusal, and release after a hold. They correlate to the original message ID. The interactive sender can queue the notice as model input that wakes an idle session. Delivery during a running tool batch, notice wake, and macOS interoperability need live verification.
 
 ## Independent host designs
 
@@ -88,9 +87,9 @@ GPT-5.6 Sol and GPT-6.2 Astra independently assessed the root conversation recor
 
 ## Handoff to the TechSpec decisions pass
 
-The interview concluded on November 28, 2026 in the Codex conversation. The receiving stage is the first TechSpec decisions pass in brownfield mode against the product requirements at `v0.1.0`, architecture at `v0.0.1`, and repository baseline `64da23c`. The owner's authorization covers the interview. The next gate is owner authorization to write the TechSpec.
+The interview concluded on November 28, 2026 in the Codex conversation. The receiving stage is the first TechSpec decisions pass in brownfield mode against the product requirements at `v0.1.0`, architecture at `v0.0.1`, and repository baseline `64da23c`. After the interview, the owner authorized writing the TechSpec in the same conversation and asked the agent to follow the skills and Google style.
 
 - Use the rulings in this report and cite the independent designs for the alternatives considered. Carry forward the preference for native PiG capabilities and a minimal implementation, the fresh-setup scope, the working source installation path, and the contributor verification policy.
 - Describe planned verification against released PiG 0.8.0 with SDK 0.8.0. Verify the headless hold, tool inheritance and isolation, durable launch recovery, and exact detached stop before relying on them. OD-01 remains closed with its Linux 0.7.0 evidence. The stop check must include a restarted launcher and a replacement process that reopens the same detached conversation. [Open-decisions register](open-decisions.yaml) [Unattended hosting spike](../spikes/SPK-PL-OD001.md)
 - Carry peer interoperability findings into the implementation contract. The user-facing result distinguishes the socket handoff from receiver status. Use conversation addresses for launcher contact and launch-specific authority for detached stop. [Peer interoperability findings](#peer-interoperability-findings)
-- Route recovery wording to the architecture's owning stage. The boundary summary must distinguish orderly close from crash as the recovery flow does. The flow must also reflect the owner-gated notice timing and the guarantee to report an interrupted launch whose successful result reached its parent. [Tree record boundary](../architecture/boundaries.yaml#L65-L77) [Halt and recovery flow](../architecture/flows/halt-and-recover-tree.md)
+- Architecture `v0.0.2` records the owner-gated notice timing, recovery of acknowledged launches, and the outcomes for orderly close and crash. [Architecture changelog](../architecture/changelog.yaml) [Halt and recovery flow](../architecture/flows/halt-and-recover-tree.md)

@@ -1,4 +1,14 @@
 entries:
+  - version: v0.0.2
+    date: 2026-11-28
+    fixed:
+      - "Define shared result, peer message, recovery, and detached stop fields."
+      - Map the product meters to verification cases and observable evidence.
+      - Verify the exact source for pull requests and release candidates.
+    by: stage
+    upstream:
+      prd: v0.1.0
+      architecture: v0.0.2
   - version: v0.0.1
     date: 2026-11-28
     added:

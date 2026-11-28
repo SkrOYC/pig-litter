@@ -5,8 +5,8 @@ date: 2026-11-28
 certainty: settled
 evidence:
   kind: ruling
-  ref: reports/2026-11-27-interview-techspec.md
-  date: 2026-11-28
+  ref: reports/2026-11-25-interview-architecture.md
+  date: 2026-11-25
 ---
 # Use the Claude Code local peer protocol
 
