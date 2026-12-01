@@ -1,4 +1,14 @@
 entries:
+  - version: v0.0.3
+    date: 2026-12-01
+    fixed:
+      - "Require the native child fixture to verify inherited tools, the extension-registered model, and exclusions after launch."
+      - "Verify the original profile name in recovery and the child list, and cover a finished child whose pending handback is lost in a crash."
+    by: stage
+    upstream:
+      prd: v0.1.0
+      architecture: v0.0.3
+      tech-spec: v0.0.4
   - version: v0.0.2
     date: 2026-12-01
     changed:

@@ -138,12 +138,14 @@ tickets:
     stop_conditions:
       - If a saved locator or notice delivery cannot be verified, hold restoration for that case, report the reason, and route any native storage mismatch to TechSpec.
     description: >-
-      Reopen the native root record and original child conversations with their launch profiles. Keep every restored child idle until eligible input. Deliver the labeled recovery notice on the recipient's next owner input, including acknowledged launches interrupted before their first turn.
+      Reopen the root record and original child conversations with their saved profile names and resolved launch settings. Keep every restored child idle until eligible input. On the recipient's next owner input, deliver a labeled notice for interrupted children, including acknowledged launches interrupted before their first turn.
     acceptance:
       mode: live_probe
       recipe: tree-recovery
       evidence: >-
-        Run the shipped host through orderly close, crash after a child starts, and crash between acknowledgement and first prompt. Record paused or interrupted state, stable identities and profiles, and notices delivered on the next qualifying owner input. Exercise rejection for an unavailable saved conversation and verify pending steers and undelivered handbacks are absent on reopen.
+        Run the shipped host through orderly close, crash after a child starts, and crash between acknowledgement and first prompt. Record paused or interrupted states and notices on the next qualifying owner input. Edit the selected profile file before one reopen and remove it before another. Verify started children reopen with the original conversation, child identity, profile name, and resolved launch settings. Exercise rejection for an unavailable saved conversation and verify pending steers are absent on reopen.
+
+        Crash after persisting a child's finished state while its handback is still pending. Verify the child reopens as finished and the handback is absent. On the next qualifying owner input, verify the parent receives no interruption notice for that child.
     flows: [halt-and-recover-tree, delegate-work, control-child-lifecycle]
     certainty: assumed
     status: planned

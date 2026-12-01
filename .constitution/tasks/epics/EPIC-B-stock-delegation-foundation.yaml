@@ -74,17 +74,17 @@ tickets:
       in: [scripts/verify-pig-litter]
     verification:
       command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
-      expected: The child fixture shows the intended model, positive tool inheritance, enforced exclusions, child working directory, and steering order.
+      expected: The child fixture uses the permitted extension-registered model and runs the parent-only tool in its own directory. Tool exclusions hold after launch, and steering follows the tool boundary.
     stop_conditions:
-      - If a permitted tool or model is lost, an excluded tool is reachable, or steering takes effect at the wrong boundary, hold dependent-session implementation and return evidence to TechSpec under ADR-0002.
+      - If a permitted tool or model is lost, an excluded tool is reachable at launch or after registration, or steering takes effect at the wrong boundary, hold dependent-session implementation and return evidence to TechSpec under ADR-0002.
     description: >-
-      Use the released host and a thin child fixture to verify the SDK-owned session, model and tool behavior before implementing the production adapter. Include direct and indirect tool paths and a steer sent while a fixture tool runs.
+      Use the released host and a thin child fixture to verify the SDK-owned session, model, and tool behavior before implementing the production adapter. Exercise direct and indirect tool paths before and after a late registration attempt. Send a steer while a fixture tool runs.
     acceptance:
       mode: live_probe
       recipe: dependent-sessions
       constraints: [NFC-02]
       evidence: >-
-        In the thin fixture, a child in a separate directory runs an allowed tool with the selected model. Direct calls, tool search, and codemode produce zero successful excluded calls. Record the held tool finishing before execution proceeds with the steer.
+        Record the child running a turn with a permitted model registered by the fixture extension. Invoke a tool that was registered only on the parent before launch and is within the child's permitted set. Verify it runs in the child's distinct working directory. Attempt excluded calls directly, through tool search, and through codemode. After launch, attempt to register a tool outside the same ceiling and repeat those checks against it. Require zero successful excluded calls. Record the held tool finishing before the steer takes effect.
     flows: [delegate-work, coordinate-nested-work, run-constrained-orchestration]
     certainty: assumed
     status: planned
