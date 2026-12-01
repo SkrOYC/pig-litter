@@ -6,4 +6,5 @@ companion: tree-record.md
 pinned: true
 certainty: assumed
 assumption: PiG's root custom entries preserve enough coordination state to report an acknowledged interruption and reopen the original child conversation.
-settles_when: Ordinary root reopen restores paused children and an abrupt process exit restores interrupted children. An acknowledged launch recovers before its first turn, with a notice on the next owner input.
+settles_when: >-
+  Ordinary root reopen restores paused children, and an abrupt process exit restores interrupted children. An acknowledged launch recovers before its first turn, with a notice on the next owner input. A persisted finished child stays finished when a pending handback is lost. Reopen preserves the selected profile name and resolved launch settings after the profile file changes or disappears.

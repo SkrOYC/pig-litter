@@ -1,4 +1,14 @@
 entries:
+  - version: v0.0.4
+    date: 2026-12-01
+    fixed:
+      - Persist the selected profile name with the resolved launch settings and verify both on reopen.
+      - Specify the registered model and tool ceiling checks for the thin child fixture.
+      - Verify that a lost handback for a persisted finished child does not produce an interruption notice.
+    by: stage
+    upstream:
+      prd: v0.1.0
+      architecture: v0.0.3
   - version: v0.0.3
     date: 2026-12-01
     fixed:
