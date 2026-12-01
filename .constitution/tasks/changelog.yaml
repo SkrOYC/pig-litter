@@ -1,4 +1,15 @@
 entries:
+  - version: v0.0.2
+    date: 2026-12-01
+    changed:
+      - Schedule Linux tmux and the child overlay in the same wave after background detached sessions, with separate source paths, fixture paths, and TechSpec patch scopes.
+      - Run iTerm2 after Linux tmux. Wait for both the child overlay and iTerm2 before complete release verification.
+      - Use consecutive alphabetical IDs for new epics. Derive execution waves from dependencies and path ownership.
+    by: stage
+    upstream:
+      prd: v0.1.0
+      architecture: v0.0.2
+      tech-spec: v0.0.3
   - version: v0.0.1
     date: 2026-12-01
     added:

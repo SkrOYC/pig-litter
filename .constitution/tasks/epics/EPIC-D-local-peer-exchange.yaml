@@ -1,7 +1,6 @@
 id: D
 name: Exchange messages between local roots
 kind: product
-priority: 4
 capabilities: [CAP-014, CAP-015, CAP-016, CAP-019, CAP-020, CAP-021, CAP-022, CAP-038, CAP-049, CAP-050, CAP-051, CAP-052, CAP-053]
 depends_on: [C]
 scope:

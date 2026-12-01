@@ -20,7 +20,7 @@ Four GPT-6.1 Terra agents reviewed delegation, recovery and the child overlay, p
 
 ## Epic execution preferences
 
-- **Execution order.** The owner directed epics to run in sequence, with IDs `A` through `Z`, then `AA` through `AZ`, `BA` through `BZ`, and continuing in that order. Apply the earlier preference for “as much as reasonable” to independent work and verification within each epic, subject to path ownership and available resources.
+- **Epic IDs and execution waves.** Assign consecutive epic IDs `A` through `Z`, then `AA` through `AZ`, `BA` through `BZ`, and continuing in that order. The owner clarified that dependencies and path ownership determine execution. Epics with satisfied prerequisites can share a wave when their owned paths and patchable TechSpec files are disjoint. Run as much independent epic work as available resources allow.
 - **Worktrees and branches.** The owner chose `.worktrees/` at the repository root. Use one worktree per epic and the session's `type/description` branch convention. The baseline `.gitignore` has no `.worktrees/` entry. Account for local exclusion when setting up execution. [Repository ignore rules](../../.gitignore)
 - **Integration.** The owner chose rebase merge into `master` and delete the completed branch. GitHub permits rebase merging for this repository. Preserve the separate reviewed milestone and constitution commits. [Repository default branch](../constitution.yaml) · [GitHub pull request merges](https://docs.github.com/en/pull-requests/reference/pull-request-merges)
 

@@ -1,7 +1,6 @@
 id: C
 name: Run and recover nested work headlessly
 kind: product
-priority: 3
 capabilities:
   - CAP-008
   - CAP-010
