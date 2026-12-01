@@ -9,7 +9,7 @@ verification_commands:
     label: Released PiG smoke checks
     command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
 layout:
   - path: package.json
     purpose: PiG Package manifest for the source extension
@@ -63,7 +63,7 @@ live_verification:
       ref: RUN_DIR/install.json
     cleanup: scripts/verify-pig-litter/stock.sh cleanup stock-install RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: headless-hold
     surface: library
     launch: scripts/verify-pig-litter/stock.sh launch headless-hold RUN_DIR
@@ -75,7 +75,7 @@ live_verification:
       ref: RUN_DIR/hold.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup headless-hold RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: dependent-sessions
     surface: json
     launch: scripts/verify-pig-litter/stock.sh launch dependent-sessions RUN_DIR
@@ -87,7 +87,7 @@ live_verification:
       ref: RUN_DIR/dependent-sessions.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup dependent-sessions RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: tree-recovery
     surface: data-model
     launch: scripts/verify-pig-litter/stock.sh launch tree-recovery RUN_DIR
@@ -99,7 +99,7 @@ live_verification:
       ref: RUN_DIR/tree-recovery.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup tree-recovery RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: child-overlay
     surface: cli
     launch: scripts/verify-pig-litter/stock.sh launch child-overlay RUN_DIR
@@ -111,7 +111,7 @@ live_verification:
       ref: RUN_DIR/child-overlay.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup child-overlay RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: settings-resolution
     surface: other
     launch: scripts/verify-pig-litter/stock.sh launch settings-resolution RUN_DIR
@@ -123,7 +123,7 @@ live_verification:
       ref: RUN_DIR/settings-resolution.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup settings-resolution RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: local-peer-exchange
     surface: json
     launch: scripts/verify-pig-litter/stock.sh launch local-peer-exchange RUN_DIR
@@ -135,7 +135,7 @@ live_verification:
       ref: RUN_DIR/local-peer-exchange.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup local-peer-exchange RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: claude-code-peer-exchange
     surface: json
     launch: scripts/verify-pig-litter/stock.sh launch claude-code-peer-exchange RUN_DIR
@@ -147,7 +147,7 @@ live_verification:
       ref: RUN_DIR/claude-code-peer-exchange.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup claude-code-peer-exchange RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: detached-stop
     surface: native
     launch: scripts/verify-pig-litter/stock.sh launch detached-stop RUN_DIR
@@ -159,7 +159,7 @@ live_verification:
       ref: RUN_DIR/detached-stop.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup detached-stop RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
   - name: detached-pane
     surface: native
     launch: scripts/verify-pig-litter/stock.sh launch detached-pane RUN_DIR
@@ -171,7 +171,7 @@ live_verification:
       ref: RUN_DIR/detached-pane.jsonl
     cleanup: scripts/verify-pig-litter/stock.sh cleanup detached-pane RUN_DIR
     exists: false
-    owner: PL-V001
+    owner: PL-B001
 ---
 # Implementation guidelines
 
@@ -217,7 +217,7 @@ The `scripts/test-pig-litter.sh` file exists and exercises the current repositor
 
 ## Verification recipes
 
-The planned verifier uses `RUN_DIR` for isolated profiles, work directories, and evidence. Use `PIG_CODING_AGENT_DIR` for the host profile. Give settings tests an isolated user configuration directory and keep test peers and panes scoped to the run. The `doctor` step checks the released host build and the recipe prerequisites. For an early probe, confirm registration of the thin fixture. For acceptance, confirm the exact candidate and required operations. Record which phase and platform produced the result. The `cleanup` step closes sessions and removes resources owned by the run. Stage 4 assigns `PL-V001` to the creator of the verification entry point.
+The planned verifier uses `RUN_DIR` for isolated profiles, work directories, and evidence. Use `PIG_CODING_AGENT_DIR` for the host profile. Give settings tests an isolated user configuration directory and keep test peers and panes scoped to the run. The `doctor` step checks the released host build and the recipe prerequisites. For an early probe, confirm registration of the thin fixture. For acceptance, confirm the exact candidate and required operations. Record which phase and platform produced the result. The `cleanup` step closes sessions and removes resources owned by the run. Stage 4 assigns `PL-B001` to the creator of the verification entry point.
 
 Use the release's test-only provider for deterministic checks on 0.8.0. In an isolated profile with `PIG_TEST_FAUX=1`, the published Linux x64 binary returned `stock` for `reply with exactly: stock`. The archive matched the release asset digest. The `pig version` command identified commit `73585394f40cde45fd40889db265179ac3c2af99`. This check establishes the fixture entry point. The following recipes verify Pig Litter behavior. [PiG 0.8.0 fixture registration](https://github.com/MichaelKinsy/PiG/blob/v0.8.0/coding/test_faux_enable.go) [PiG 0.8.0 fixture responses](https://github.com/MichaelKinsy/PiG/blob/v0.8.0/ai/test_faux.go)
 

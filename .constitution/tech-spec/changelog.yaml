@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.3
+    date: 2026-12-01
+    fixed:
+      - Use PL-B001 as the owner of the stock verifier and its recipes to follow the agreed alphabetical epic order.
+    by: patch-lane
+    upstream:
+      prd: v0.1.0
+      architecture: v0.0.2
   - version: v0.0.2
     date: 2026-11-28
     fixed:
