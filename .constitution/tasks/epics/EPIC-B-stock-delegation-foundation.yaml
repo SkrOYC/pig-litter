@@ -1,7 +1,6 @@
 id: B
 name: Install and delegate on stock PiG
 kind: foundation
-priority: 2
 capabilities:
   - CAP-001
   - CAP-002
@@ -58,7 +57,7 @@ tickets:
       - If a declared recipe needs a separately delivered driver, route recipe ownership to TechSpec before closeout and hold only its consumers.
       - If host or fixture identity cannot be established, stop evidence collection for the affected recipe and fix the verification setup.
     description: >-
-      Create stock.sh and the shared recipe entry points declared in TechSpec. Provide the isolated profiles, working directories, stock fixture setup, doctor, evidence capture, and cleanup. Distinguish early fixture runs from candidate verification. Check recipe prerequisites explicitly and share the driver across later behavior checks.
+      Create stock.sh and the shared recipe entry points declared in TechSpec. Provide the isolated profiles, working directories, stock fixture setup, doctor, evidence capture, and cleanup. Distinguish early fixture runs from candidate verification. Check recipe prerequisites explicitly. Let terminal recipes use their own fixture directories so later epics can extend those cases independently through the same driver.
     acceptance:
       mode: runbook_probe
       evidence: >-

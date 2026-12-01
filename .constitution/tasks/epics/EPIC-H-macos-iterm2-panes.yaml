@@ -1,11 +1,15 @@
 id: H
 name: Run detached sessions in macOS iTerm2 panes
 kind: product
-priority: 8
 capabilities: [CAP-039, CAP-040, CAP-044, CAP-045, CAP-047]
-depends_on: [G]
+depends_on: [F]
 scope:
-  paths: [extensions/pig-litter/detached.go, extensions/pig-litter/team_iterm.go, .github/workflows/verify-pig-platforms.yml, scripts/verify-pig-litter, README.md]
+  paths:
+    - extensions/pig-litter/detached.go
+    - extensions/pig-litter/team_iterm.go
+    - .github/workflows/verify-pig-platforms.yml
+    - scripts/verify-pig-litter/fixtures/detached-pane
+    - README.md
   tech_spec_patchable: [tech-spec/guidelines.md, tech-spec/contracts/detached-process.meta.yaml]
 estimated_diff_lines: 2100
 tickets:
@@ -15,7 +19,7 @@ tickets:
     effort: 3
     depends_on: []
     scope:
-      in: [.github/workflows/verify-pig-platforms.yml, scripts/verify-pig-litter]
+      in: [.github/workflows/verify-pig-platforms.yml, scripts/verify-pig-litter/fixtures/detached-pane]
     verification:
       command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
       expected: An isolated candidate CI run can identify a real iTerm2 session and exercise the required AppleScript commands with the applicable permission.
@@ -36,7 +40,12 @@ tickets:
     effort: 5
     depends_on: [PL-H001]
     scope:
-      in: [extensions/pig-litter/detached.go, extensions/pig-litter/team_iterm.go, .github/workflows/verify-pig-platforms.yml, scripts/verify-pig-litter, README.md]
+      in:
+        - extensions/pig-litter/detached.go
+        - extensions/pig-litter/team_iterm.go
+        - .github/workflows/verify-pig-platforms.yml
+        - scripts/verify-pig-litter/fixtures/detached-pane
+        - README.md
     verification:
       command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
       expected: The real macOS CI recipe observes stock launch, exact stop, fallback, and owned cleanup in iTerm2.

@@ -1,7 +1,6 @@
 id: E
 name: Launch and stop independent background sessions
 kind: product
-priority: 5
 capabilities: [CAP-038, CAP-041, CAP-042, CAP-043, CAP-044, CAP-045, CAP-046, CAP-047]
 depends_on: [D]
 scope:

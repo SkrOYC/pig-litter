@@ -1,7 +1,6 @@
 id: A
 name: Prune the patched preview
 kind: foundation
-priority: 1
 capabilities: [CAP-039, CAP-040]
 depends_on: []
 scope:

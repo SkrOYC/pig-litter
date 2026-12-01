@@ -1,12 +1,17 @@
 id: G
 name: Follow and steer children from the terminal
 kind: product
-priority: 7
 capabilities: [CAP-035, CAP-036, CAP-037, CAP-038, CAP-040, CAP-061]
-depends_on: [F]
+depends_on: [E]
 scope:
-  paths: [extensions/pig-litter/panel.go, extensions/pig-litter/widget.go, extensions/pig-litter/human.go, extensions/pig-litter/presentation.go, scripts/verify-pig-litter, README.md]
-  tech_spec_patchable: [tech-spec/guidelines.md, tech-spec/contracts/operator-view.meta.yaml]
+  paths:
+    - extensions/pig-litter/adapter.go
+    - extensions/pig-litter/panel.go
+    - extensions/pig-litter/widget.go
+    - extensions/pig-litter/human.go
+    - extensions/pig-litter/presentation.go
+    - scripts/verify-pig-litter/fixtures/child-overlay
+  tech_spec_patchable: [tech-spec/contracts/operator-view.meta.yaml]
 estimated_diff_lines: 2900
 tickets:
   - id: PL-G001
@@ -15,12 +20,13 @@ tickets:
     effort: 2
     depends_on: []
     scope:
-      in: [scripts/verify-pig-litter]
+      in: [scripts/verify-pig-litter/fixtures/child-overlay]
     verification:
       command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
       expected: A minimal stock terminal fixture redraws live child activity, receives input, and restores focus.
     stop_conditions:
       - If the released view cannot draw, accept input, or return focus, hold the affected overlay behavior and route the exact limitation through CAP-040 to TechSpec.
+      - If the overlay probe requires a change to the shared driver, route it through the wave lead before work touches the shared entry point.
     description: >-
       Before building the actual overlay, use the released terminal component with a minimal live child. Check observable redraw, input, focus, and the largest available display area.
     acceptance:
@@ -37,14 +43,20 @@ tickets:
     effort: 5
     depends_on: [PL-G001]
     scope:
-      in: [extensions/pig-litter/panel.go, extensions/pig-litter/widget.go, extensions/pig-litter/human.go, extensions/pig-litter/presentation.go, scripts/verify-pig-litter, README.md]
+      in:
+        - extensions/pig-litter/adapter.go
+        - extensions/pig-litter/panel.go
+        - extensions/pig-litter/widget.go
+        - extensions/pig-litter/human.go
+        - extensions/pig-litter/presentation.go
+        - scripts/verify-pig-litter/fixtures/child-overlay
     verification:
       command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
       expected: The operator can find any child, view its live transcript and tool statuses, send an attributed steer, and return focus to the root.
     stop_conditions:
       - If any new agent-facing path returns conversation content, hold the view until the operator-only boundary is restored.
     description: >-
-      Show dependent sessions at every depth with their contracted fields and list detached sessions separately with peer-visible fields. Follow the live child conversation and show tool names and statuses. Deliver input as an operator steer through the normal admission path and state the host's view and interaction limits.
+      Show dependent sessions at every depth with their contracted fields and list detached sessions separately with peer-visible fields. Follow the live child conversation and show tool names and statuses. Deliver input as an operator steer through the normal admission path and state the host's view and interaction limits in the view. Pass the usage evidence to PL-I001 for the shared release documentation.
     acceptance:
       mode: live_probe
       recipe: child-overlay

@@ -1,9 +1,8 @@
 id: I
 name: Qualify the complete stock release
 kind: tooling
-priority: 9
 capabilities: [CAP-039, CAP-040]
-depends_on: [H]
+depends_on: [G, H]
 scope:
   paths: [README.md, scripts/verify-pig-litter, .github/workflows/verify-pig-platforms.yml]
   tech_spec_patchable: [tech-spec/guidelines.md, tech-spec/contracts/package-install.meta.yaml]
