@@ -50,4 +50,4 @@ sequenceDiagram
 - **The launch is rejected.** The parent gets the reason in the launch status and no child exists.
 - **The child's first turn can't start or its turn fails.** The tree coordinator marks the child finished and the parent receives a failure handback. The child stays reachable, so the parent can message it to try again.
 - **The child finishes while it has active children.** No handback is sent. The child's own children wake it later, and the handback follows the turn in which it has none active.
-- **The root crashes after acknowledging a launch.** Restore the interrupted child even if its first turn never started. The parent receives the notice at the input boundary in the [halt and recovery flow](halt-and-recover-tree.md).
+- **The root crashes after launch acknowledgement and before the child starts.** Restore the child as interrupted. Give the parent a notice with the next message from the parent's owner. [Halt and recovery flow](halt-and-recover-tree.md)
