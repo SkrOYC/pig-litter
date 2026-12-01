@@ -1,0 +1,55 @@
+id: H
+name: Run detached sessions in macOS iTerm2 panes
+kind: product
+priority: 8
+capabilities: [CAP-039, CAP-040, CAP-044, CAP-045, CAP-047]
+depends_on: [G]
+scope:
+  paths: [extensions/pig-litter/detached.go, extensions/pig-litter/team_iterm.go, .github/workflows/verify-pig-platforms.yml, scripts/verify-pig-litter, README.md]
+  tech_spec_patchable: [tech-spec/guidelines.md, tech-spec/contracts/detached-process.meta.yaml]
+estimated_diff_lines: 2100
+tickets:
+  - id: PL-H001
+    title: Qualify a real iTerm2 window in macOS CI
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in: [.github/workflows/verify-pig-platforms.yml, scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: An isolated candidate CI run can identify a real iTerm2 session and exercise the required AppleScript commands with the applicable permission.
+    stop_conditions:
+      - If the hosted runner cannot establish a real session or the required permission, hold iTerm2 qualification and report the runner, app build, and observed limitation.
+    description: >-
+      Ground the macOS pane run in a real candidate CI window and the pinned iTerm2 release. Use the prior project runner probe as setup evidence. Observe the current runner, application, Automation prerequisites, and run-owned resource cleanup before depending on the adapter.
+    acceptance:
+      mode: runbook_probe
+      evidence: >-
+        In the macOS candidate workflow, apply the pinned install and open a dedicated window. Record the actual application and host versions, real window and pane identities, exact Automation outcome, and owned cleanup. Keep outcome evidence with the run. The setup artifact establishes whether the candidate behavior recipe can run.
+    flows: [launch-detached-session, run-constrained-orchestration]
+    certainty: assumed
+    status: planned
+  - id: PL-H002
+    title: Launch and stop a detached root in an owned iTerm2 pane
+    type: Feature
+    effort: 5
+    depends_on: [PL-H001]
+    scope:
+      in: [extensions/pig-litter/detached.go, extensions/pig-litter/team_iterm.go, .github/workflows/verify-pig-platforms.yml, scripts/verify-pig-litter, README.md]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: The real macOS CI recipe observes stock launch, exact stop, fallback, and owned cleanup in iTerm2.
+    stop_conditions:
+      - If Automation or pane identity fails, report the reason, verify cleanup, and apply the defined fallback. If cleanup cannot be verified, hold the pane claim and preserve unrelated resources.
+    description: >-
+      Apply the detached process contract to iTerm2 through its native AppleScript interface. Preserve exact stop authority and operate only on owned panes. Verify the pane and background paths through the candidate CI setup.
+    acceptance:
+      mode: live_probe
+      recipe: detached-pane
+      constraints: [NFC-01, NFC-06]
+      evidence: >-
+        In the real iTerm2 CI window, record a ready launched pane, version, peer exchange, stop after launcher restart, confirmed exit, and an unrelated pane remaining open. Exercise a refused or failed pane launch and record its owned cleanup, reported reason, and background fallback. Record architecture and collect the applicable macOS evidence for the complete candidate.
+    flows: [launch-detached-session, exchange-peer-messages, run-constrained-orchestration]
+    certainty: assumed
+    status: planned
