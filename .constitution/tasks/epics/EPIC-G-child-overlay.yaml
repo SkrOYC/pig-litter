@@ -1,0 +1,56 @@
+id: G
+name: Follow and steer children from the terminal
+kind: product
+priority: 7
+capabilities: [CAP-035, CAP-036, CAP-037, CAP-038, CAP-040, CAP-061]
+depends_on: [F]
+scope:
+  paths: [extensions/pig-litter/panel.go, extensions/pig-litter/widget.go, extensions/pig-litter/human.go, extensions/pig-litter/presentation.go, scripts/verify-pig-litter, README.md]
+  tech_spec_patchable: [tech-spec/guidelines.md, tech-spec/contracts/operator-view.meta.yaml]
+estimated_diff_lines: 2900
+tickets:
+  - id: PL-G001
+    title: Qualify the released terminal view and input boundary
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in: [scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: A minimal stock terminal fixture redraws live child activity, receives input, and restores focus.
+    stop_conditions:
+      - If the released view cannot draw, accept input, or return focus, hold the affected overlay behavior and route the exact limitation through CAP-040 to TechSpec.
+    description: >-
+      Before building the actual overlay, use the released terminal component with a minimal live child. Check observable redraw, input, focus, and the largest available display area.
+    acceptance:
+      mode: live_probe
+      recipe: child-overlay
+      evidence: >-
+        Open the minimal stock view while the child is working, observe live changes, submit a line of input, close the overlay, and verify that the root regains focus. Record host build and any unavailable interaction.
+    flows: [follow-and-steer-child]
+    certainty: assumed
+    status: planned
+  - id: PL-G002
+    title: List the tree and follow and steer a child
+    type: Feature
+    effort: 5
+    depends_on: [PL-G001]
+    scope:
+      in: [extensions/pig-litter/panel.go, extensions/pig-litter/widget.go, extensions/pig-litter/human.go, extensions/pig-litter/presentation.go, scripts/verify-pig-litter, README.md]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: The operator can find any child, view its live transcript and tool statuses, send an attributed steer, and return focus to the root.
+    stop_conditions:
+      - If any new agent-facing path returns conversation content, hold the view until the operator-only boundary is restored.
+    description: >-
+      Show dependent sessions at every depth with their contracted fields and list detached sessions separately with peer-visible fields. Follow the live child conversation and show tool names and statuses. Deliver input as an operator steer through the normal admission path and state the host's view and interaction limits.
+    acceptance:
+      mode: live_probe
+      recipe: child-overlay
+      constraints: [NFC-01, NFC-03, NFC-06]
+      evidence: >-
+        On the released interactive host on Linux and macOS, list a nested child and a detached root. Open the child, observe live text and tool status, and verify actual operator-labeled input reaches its turn. Check capacity refusal, a stop while the view is open, and focus after closing. The detached entry has only peer-visible fields and agent calls return zero private transcript entries.
+    flows: [follow-and-steer-child, control-child-lifecycle, launch-detached-session]
+    certainty: assumed
+    status: planned

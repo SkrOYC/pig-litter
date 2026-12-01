@@ -1,0 +1,173 @@
+id: C
+name: Run and recover nested work headlessly
+kind: product
+priority: 3
+capabilities:
+  - CAP-008
+  - CAP-010
+  - CAP-011
+  - CAP-017
+  - CAP-018
+  - CAP-023
+  - CAP-024
+  - CAP-025
+  - CAP-026
+  - CAP-027
+  - CAP-028
+  - CAP-031
+  - CAP-032
+  - CAP-033
+  - CAP-034
+  - CAP-038
+  - CAP-048
+  - CAP-052
+  - CAP-057
+  - CAP-059
+  - CAP-060
+  - CAP-062
+depends_on: [B]
+scope:
+  paths: [extensions/pig-litter, scripts/verify-pig-litter, README.md]
+  tech_spec_patchable:
+    - tech-spec/guidelines.md
+    - tech-spec/contracts/agent-tools.meta.yaml
+    - tech-spec/contracts/session-host.meta.yaml
+    - tech-spec/data-models/tree-record.meta.yaml
+    - tech-spec/adrs/ADR-0001-stock-pig-release.md
+    - tech-spec/adrs/ADR-0003-native-conversation-storage.md
+estimated_diff_lines: 5000
+tickets:
+  - id: PL-C001
+    title: Qualify a held print session on stock PiG
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in: [scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: The fixture continues the same print conversation while a descendant is active and exits when idle.
+    stop_conditions:
+      - If continuation or normal exit fails on stock 0.8.0, hold headless retention and background detached hosting and route the version-bound result to TechSpec under ADR-0001.
+    description: >-
+      Use the thin stock fixture to qualify the hold before production headless retention depends on it. SPK-PL-OD001 provides historical Linux evidence for 0.7.0. Check the target release on Linux x64 and record cancellation and macOS behavior before completing the headless slice.
+    acceptance:
+      mode: live_probe
+      recipe: headless-hold
+      constraints: [NFC-01]
+      evidence: >-
+        In a persisted print run, observe the descendant at the known tool boundary, the root staying alive, a second turn using the original conversation, and normal exit after the tree goes idle. Record what occurs when canceling a held run and repeat on macOS.
+    flows: [run-constrained-orchestration, halt-and-recover-tree]
+    certainty: assumed
+    status: planned
+  - id: PL-C002
+    title: Admit nested launches and deliver family messages
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in: [extensions/pig-litter, scripts/verify-pig-litter]
+    verification:
+      command: scripts/test-pig-litter.sh
+      expected: Direct and nested family messages use the shared steer path and admissions respect the configured limits.
+    stop_conditions:
+      - If concurrent or partial wake admission violates an invariant, hold nested work and repair the admission path before extending its consumers.
+    description: >-
+      Allow permitted parents to delegate within the depth limit and message their immediate parent or children. Serialize root-inclusive slot and writer-directory admission, including all ancestors needed for a wake. Deliver against the running tool boundary or wake the existing conversation. Apply the pending bound and keep handbacks whole and exempt.
+    acceptance:
+      mode: invariant
+      constraints: [NFC-02, NFC-04]
+      evidence: >-
+        Through the released tool surface, exercise concurrent launches and wakes with an active root, idle ancestors, and a wake that needs several slots. There are zero out-of-policy admissions, including equal and nested writer directories. Sibling directories and the specified exemptions work. Attempt a beyond-depth or read-only launch and message a session outside the caller's family. Verify same-conversation wake, bounded pending input, and delivery of an exempt handback.
+    flows: [delegate-work, coordinate-nested-work, run-constrained-orchestration]
+    certainty: assumed
+    status: planned
+  - id: PL-C003
+    title: Check, pause, and stop direct children
+    type: Feature
+    effort: 5
+    depends_on: [PL-C002]
+    scope:
+      in: [extensions/pig-litter/operations.go, extensions/pig-litter/tree.go, extensions/pig-litter/adapter.go, extensions/pig-litter/persistence.go, extensions/pig-litter]
+    verification:
+      command: scripts/test-pig-litter.sh
+      expected: Lifecycle tools return the contracted statuses and protect immediate-parent authority and transcript privacy.
+    stop_conditions:
+      - If PiG cannot confirm that a requested turn ended, keep the slot accounted for and route any unavailable lifecycle action to the session host contract owner.
+    description: >-
+      Implement immediate-parent queries, pause, and cascade-aware stop. Pause preserves active descendants. Stop makes the child unreachable while retaining its terminal state for the former parent. Free the slot only after the session host confirms the turn ended.
+    acceptance:
+      mode: contract_test
+      constraints: [NFC-02, NFC-03]
+      evidence: >-
+        Call state, pause, and stop as the immediate parent and as an unauthorized ancestor. Unauthorized calls succeed zero times and return no target state or transcript. Observe a descendant continue after pause, a cascade warning with a count, confirmed stop, refusal to message a stopped child, and reachability after an ordinary finish. A midturn stop provides status without a handback. The slot remains accounted for until host confirmation.
+    flows: [control-child-lifecycle, delegate-work, coordinate-nested-work]
+    certainty: assumed
+    status: planned
+  - id: PL-C004
+    title: Wait for a selected child with a bounded result
+    type: Feature
+    effort: 3
+    depends_on: [PL-C002, PL-C003]
+    scope:
+      in: [extensions/pig-litter/operations.go, extensions/pig-litter/tree.go, extensions/pig-litter]
+    verification:
+      command: scripts/test-pig-litter.sh
+      expected: Each eligible event ends its selected wait with the contract status and ordinary steer delivery.
+    stop_conditions:
+      - If a wait consumes content or continues beyond its bound, hold the wait path and correct it before headless integration.
+    description: >-
+      Wait on one direct child within the configured maximum. Resolve on the selected child's queued or later message, eligible handback, interruption, stop, inactivity, or timeout. Keep unrelated steers pending while waiting and deliver actual content through the normal steer path.
+    acceptance:
+      mode: gherkin
+      constraints: [NFC-04, NFC-05]
+      evidence: >-
+        Given a parent waiting on one child, when each supported outcome arrives, then the status matches the agent-tool contract and the content follows only through steer. Exercise an already queued message, idle child, unrelated sender, cancellation, invalid timeout above the maximum, and expiry. A caller outside the immediate-parent relationship is refused. A canceled or expired wait leaves the child working. At the capacity boundary, the waiting parent still holds its slot.
+    flows: [coordinate-nested-work, control-child-lifecycle, run-constrained-orchestration]
+    certainty: assumed
+    status: planned
+  - id: PL-C005
+    title: Restore a halted tree and report interrupted launches
+    type: Feature
+    effort: 5
+    depends_on: [PL-C002, PL-C003]
+    scope:
+      in: [extensions/pig-litter/persistence.go, extensions/pig-litter/adapter.go, extensions/pig-litter/tree.go, extensions/pig-litter, scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: Ordinary close restores paused work and process failure restores interruptions in the original conversations.
+    stop_conditions:
+      - If a saved locator or notice delivery cannot be verified, hold restoration for that case, report the reason, and route any native storage mismatch to TechSpec.
+    description: >-
+      Reopen the native root record and original child conversations with their launch profiles. Keep every restored child idle until eligible input. Deliver the labeled recovery notice on the recipient's next owner input, including acknowledged launches interrupted before their first turn.
+    acceptance:
+      mode: live_probe
+      recipe: tree-recovery
+      evidence: >-
+        Run the shipped host through orderly close, crash after a child starts, and crash between acknowledgement and first prompt. Record paused or interrupted state, stable identities and profiles, and notices delivered on the next qualifying owner input. Exercise rejection for an unavailable saved conversation and verify pending steers and undelivered handbacks are absent on reopen.
+    flows: [halt-and-recover-tree, delegate-work, control-child-lifecycle]
+    certainty: assumed
+    status: planned
+  - id: PL-C006
+    title: Complete a headless nested workflow on the stock host
+    type: Feature
+    effort: 3
+    depends_on: [PL-C001, PL-C004, PL-C005]
+    scope:
+      in: [extensions/pig-litter, scripts/verify-pig-litter, README.md]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: A headless root and its nested descendants exchange messages, resolve waits, and settle with the expected outputs on Linux and macOS.
+    stop_conditions:
+      - If the stock run ends while a descendant is active or hangs once the tree settles, hold headless support and trace the first mismatch against PL-C001.
+    description: >-
+      Hold the root's print run while a descendant remains active and continue the same conversation on a child message or handback. Let the run exit normally after the tree settles. Apply the documented cancellation and reopen behavior and report released-host limits.
+    acceptance:
+      mode: live_probe
+      recipe: headless-hold
+      constraints: [NFC-01, NFC-05]
+      evidence: >-
+        From a fresh installed package on Linux and macOS, run a root, child, and grandchild. The run remains alive at the held tool boundary, resolves a selected wait, receives labeled content, and exits after the last descendant settles. Record final output, tool and state outcomes, cancellation, and same-conversation continuation. Reuse applicable dependent-sessions and tree-recovery evidence.
+    flows: [run-constrained-orchestration, coordinate-nested-work, halt-and-recover-tree]
+    certainty: assumed
+    status: planned

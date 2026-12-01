@@ -1,0 +1,84 @@
+id: D
+name: Exchange messages between local roots
+kind: product
+priority: 4
+capabilities: [CAP-014, CAP-015, CAP-016, CAP-019, CAP-020, CAP-021, CAP-022, CAP-038, CAP-049, CAP-050, CAP-051, CAP-052, CAP-053]
+depends_on: [C]
+scope:
+  paths:
+    - extensions/pig-litter
+    - scripts/verify-pig-litter
+    - README.md
+  tech_spec_patchable: [tech-spec/guidelines.md, tech-spec/contracts/peer-messaging.meta.yaml, tech-spec/adrs/ADR-0005-local-peer-protocol.md]
+estimated_diff_lines: 3800
+tickets:
+  - id: PL-D001
+    title: Qualify stable addresses and handoff observations
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in: [scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: The early fixture distinguishes confirmed admission, a write without a receipt, and a known rejection, and looks up the same conversation after reopen.
+    stop_conditions:
+      - If the wire supports only a write for a case, carry the unconfirmed result into the implementation. If the stable address or required mapping fails, hold its consumers and route the observed evidence to TechSpec.
+    description: >-
+      Before implementing the gateway, use released test peers to verify a conversation address across reopen and identify the evidence the agreed wire gives the sender at handoff.
+    acceptance:
+      mode: live_probe
+      recipe: local-peer-exchange
+      constraints: [NFC-06]
+      evidence: >-
+        In the early fixture, observe a compatible receipt correlated to admitted input, a successful write without a receipt, and a receiver rejection. Record the appropriate sender outcome in each case. Use the same address before close, while closed, and after reopening with a new endpoint.
+    flows: [exchange-peer-messages, launch-detached-session]
+    certainty: assumed
+    status: planned
+  - id: PL-D002
+    title: Discover and exchange messages between stock roots
+    type: Feature
+    effort: 5
+    depends_on: [PL-D001]
+    scope:
+      in: [extensions/pig-litter/peer_protocol.go, extensions/pig-litter/peer_root.go, extensions/pig-litter/peer_registry.go, extensions/pig-litter/peer_transport.go, extensions/pig-litter/operations.go, extensions/pig-litter/adapter.go, extensions/pig-litter/root_delivery.go, scripts/verify-pig-litter, README.md]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: Two installed roots discover each other and exchange labeled steers with exact send outcomes.
+    stop_conditions:
+      - If a leaf is discoverable or a peer can see private conversation content, hold the gateway until the boundary is enforced.
+    description: >-
+      Deliver the pinned peer codec and root-only discovery and messaging through the shared steer path. Respect the peer switch, stable address, frame and pending bounds, receiver outcomes, and message-correlated notices. Route failed sends to the caller with their reason.
+    acceptance:
+      mode: live_probe
+      recipe: local-peer-exchange
+      constraints: [NFC-01, NFC-03, NFC-06]
+      evidence: >-
+        On stock Linux and macOS, exchange messages between two roots, observe active steering and idle wake, and confirm a saved address resumes after reopening. Records expose only peer-visible fields. Dependent and disabled sessions stay hidden and unreachable. Observe accepted, unconfirmed, and known failed sends, correlated later notices, offline and oversized rejection, recipient busy, and zero automatic retries or exposed private traces. A malformed input leaves the receiving conversation unchanged.
+    flows: [exchange-peer-messages, launch-detached-session]
+    certainty: assumed
+    status: planned
+  - id: PL-D003
+    title: Qualify exchange with a released Claude Code peer
+    type: Feature
+    effort: 3
+    depends_on: [PL-D002]
+    scope:
+      in: [extensions/pig-litter/peer_protocol.go, extensions/pig-litter/peer_root.go, extensions/pig-litter/root_delivery.go, scripts/verify-pig-litter, README.md]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: Stock fixture checks pass and a released Claude Code run records bidirectional exchange and receiver policy behavior.
+    stop_conditions:
+      - If the released peer cannot be run, record the candidate gap and obtain an available environment for the scoped interoperability check. Two-platform live Claude Code coverage is outside the release gate.
+      - If a released peer disagrees with the pinned protocol, record the version and known limitation and route any protocol change to TechSpec.
+    description: >-
+      Connect a released local Claude Code session and a stock Pig Litter root through the agreed peer protocol. Observe request for immediate steering, source labeling, receiver policy, and sender wake on a correlated later notice.
+    acceptance:
+      mode: live_probe
+      recipe: claude-code-peer-exchange
+      constraints: [NFC-06]
+      evidence: >-
+        In an available supported environment, record the released peer version and exchange in both directions. Observe delivery after a running tool batch and a hold or refusal tied to the original send that wakes the idle sender. State known limits, including unconfirmed writes and any unexercised platform or policy cases.
+    flows: [exchange-peer-messages]
+    certainty: assumed
+    status: planned

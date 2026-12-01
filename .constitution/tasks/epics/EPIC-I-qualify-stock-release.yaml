@@ -1,0 +1,56 @@
+id: I
+name: Qualify the complete stock release
+kind: tooling
+priority: 9
+capabilities: [CAP-039, CAP-040]
+depends_on: [H]
+scope:
+  paths: [README.md, scripts/verify-pig-litter, .github/workflows/verify-pig-platforms.yml]
+  tech_spec_patchable: [tech-spec/guidelines.md, tech-spec/contracts/package-install.meta.yaml]
+estimated_diff_lines: 1000
+tickets:
+  - id: PL-I001
+    title: Document the complete stock setup and its host limits
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in: [README.md]
+    verification:
+      command: scripts/test-pig-litter.sh
+      expected: The retained checks pass and active setup and operations guidance agrees with the candidate and known limits.
+    stop_conditions:
+      - If the guide describes a result the candidate has not shown, hold that claim until its owner supplies the proof or correct the guidance to state the observed limit.
+    description: >-
+      Combine installation, fresh setup, configuration, operation, and known host limitations into the release instructions. Use the verified workflows and terminal support from the earlier epics.
+    acceptance:
+      mode: contract_test
+      evidence: >-
+        Match the documented settings, supported platform and mode combinations, install source, tool behavior, and limits to the candidate and the applicable records. Each user-facing prerequisite and unsupported interaction is stated where it affects the workflow.
+    flows: [run-constrained-orchestration, follow-and-steer-child, launch-detached-session, exchange-peer-messages]
+    certainty: assumed
+    status: planned
+  - id: PL-I002
+    title: Verify the complete candidate across applicable release modes
+    type: Chore
+    effort: 3
+    depends_on: [PL-I001]
+    scope:
+      in: [scripts/verify-pig-litter, .github/workflows/verify-pig-platforms.yml, README.md]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: The exact candidate installs, published verification claims have matching proof, and each product meter has evidence on the applicable platform and mode.
+    stop_conditions:
+      - If a required observation is missing or fails, retain the actual result and hold release readiness for that candidate. Route defects to the owning surface.
+      - If the immutable release tag is unavailable, retain the exact checkout verification and hold the tagged-source claim until that source is available.
+    description: >-
+      Qualify one complete Pig Litter candidate. Reuse valid revision-bound evidence and rerun cases invalidated by later changes. Verify release installation from the exact immutable source, record applicable compatibility and behavior evidence, and hand release readiness to the owner. Keep verification independent of publishing.
+    acceptance:
+      mode: live_probe
+      recipe: stock-install
+      constraints: [NFC-01, NFC-02, NFC-03, NFC-04, NFC-05, NFC-06]
+      evidence: >-
+        Record clean validation, validate-only, installation, and separate-session registration from the immutable tag and matching checkout on the applicable native platforms. Link the candidate's installed-host evidence for dependent work, wait, recovery, peer exchange, detached stop, panes, and overlay to the six product meters. Reuse evidence only where its inputs and coverage remain valid. Record genuine limits and apply the existing scoped Claude Code check policy.
+    flows: [run-constrained-orchestration, delegate-work, coordinate-nested-work, control-child-lifecycle, halt-and-recover-tree, exchange-peer-messages, launch-detached-session, follow-and-steer-child]
+    certainty: assumed
+    status: planned

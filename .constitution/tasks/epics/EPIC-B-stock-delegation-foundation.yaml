@@ -1,0 +1,188 @@
+id: B
+name: Install and delegate on stock PiG
+kind: foundation
+priority: 2
+capabilities:
+  - CAP-001
+  - CAP-002
+  - CAP-003
+  - CAP-004
+  - CAP-005
+  - CAP-006
+  - CAP-007
+  - CAP-009
+  - CAP-012
+  - CAP-013
+  - CAP-020
+  - CAP-029
+  - CAP-030
+  - CAP-039
+  - CAP-040
+  - CAP-054
+  - CAP-055
+  - CAP-056
+  - CAP-058
+depends_on: [A]
+scope:
+  paths:
+    - package.json
+    - .constitution/constitution.yaml
+    - .github/workflows/verify-pig-platforms.yml
+    - scripts/verify-pig-litter
+    - scripts/verify-pig-platforms.sh
+    - extensions/pig-litter
+    - litter.yaml
+    - README.md
+  tech_spec_patchable:
+    - tech-spec/guidelines.md
+    - tech-spec/contracts/package-install.meta.yaml
+    - tech-spec/contracts/session-host.meta.yaml
+    - tech-spec/contracts/settings.meta.yaml
+    - tech-spec/contracts/agent-tools.meta.yaml
+    - tech-spec/data-models/tree-record.meta.yaml
+    - tech-spec/adrs/ADR-0002-dependent-session-host.md
+    - tech-spec/adrs/ADR-0003-native-conversation-storage.md
+estimated_diff_lines: 7100
+tickets:
+  - id: PL-B001
+    title: Establish the stock verification entry point
+    type: Chore
+    effort: 5
+    depends_on: []
+    scope:
+      in: [scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: The verifier identifies the exact host and run inputs, drives a stock fixture, and cleans its isolated resources.
+    stop_conditions:
+      - If a declared recipe needs a separately delivered driver, route recipe ownership to TechSpec before closeout and hold only its consumers.
+      - If host or fixture identity cannot be established, stop evidence collection for the affected recipe and fix the verification setup.
+    description: >-
+      Create stock.sh and the shared recipe entry points declared in TechSpec. Provide the isolated profiles, working directories, stock fixture setup, doctor, evidence capture, and cleanup. Distinguish early fixture runs from candidate verification. Check recipe prerequisites explicitly and share the driver across later behavior checks.
+    acceptance:
+      mode: runbook_probe
+      evidence: >-
+        In two fresh run directories, the driver identifies the pinned release and candidate or fixture, exercises a deterministic fixture, records the phase, and removes only its own resources. Exercise readiness and cleanup for the declared entry points. An unmet product prerequisite returns an explicit incomplete result and supplies no passing candidate evidence.
+    flows: [run-constrained-orchestration, delegate-work]
+    certainty: assumed
+    status: planned
+  - id: PL-B002
+    title: Qualify the native child host
+    type: Chore
+    effort: 3
+    depends_on: [PL-B001]
+    scope:
+      in: [scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: The child fixture shows the intended model, positive tool inheritance, enforced exclusions, child working directory, and steering order.
+    stop_conditions:
+      - If a permitted tool or model is lost, an excluded tool is reachable, or steering takes effect at the wrong boundary, hold dependent-session implementation and return evidence to TechSpec under ADR-0002.
+    description: >-
+      Use the released host and a thin child fixture to verify the SDK-owned session, model and tool behavior before implementing the production adapter. Include direct and indirect tool paths and a steer sent while a fixture tool runs.
+    acceptance:
+      mode: live_probe
+      recipe: dependent-sessions
+      constraints: [NFC-02]
+      evidence: >-
+        In the thin fixture, a child in a separate directory runs an allowed tool with the selected model. Direct calls, tool search, and codemode produce zero successful excluded calls. Record the held tool finishing before execution proceeds with the steer.
+    flows: [delegate-work, coordinate-nested-work, run-constrained-orchestration]
+    certainty: assumed
+    status: planned
+  - id: PL-B003
+    title: Qualify native admission storage and child reopen
+    type: Chore
+    effort: 3
+    depends_on: [PL-B001]
+    scope:
+      in: [scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: Stock PiG recovers the acknowledged admission and reopens the original child conversation with its original profile.
+    stop_conditions:
+      - If reopening loses an acknowledged admission, the child identity, or its profile, hold durable delegation and recovery and return the result to TechSpec under ADR-0002 and ADR-0003.
+    description: >-
+      Exercise native custom entries and child conversation storage with the thin fixture before production admission or restoration depend on them. Cover a crash after the admission result and before the first child turn.
+    acceptance:
+      mode: live_probe
+      recipe: tree-recovery
+      evidence: >-
+        Record the acknowledged admission and the crash point in a persisted root, reopen that root through PiG, and observe the matching record before the first child turn. In a separate scenario with a started child, check that the original conversation and original profile reopen with the same child identity.
+    flows: [delegate-work, halt-and-recover-tree]
+    certainty: assumed
+    status: planned
+  - id: PL-B004
+    title: Install the exact checkout as a PiG Package
+    type: Feature
+    effort: 3
+    depends_on: [PL-B001]
+    scope:
+      in: [package.json, .constitution/constitution.yaml, .github/workflows/verify-pig-platforms.yml, scripts/verify-pig-platforms.sh, README.md]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: Each native runner validates, installs, and registers the exact checkout from a clean profile.
+    stop_conditions:
+      - If validation and installation use different source revisions, hold the install claim and repair candidate identity before accepting the run.
+      - If the required checked-surface edit needs separate write authority, route that narrowly scoped edit to the constitution owner before closing this ticket.
+    description: >-
+      Create the root manifest for the extension and route the required package.json checked-surface update to the constitution owner as part of the same delivery. Use the standard source package operations in the install contract. Adapt the four-platform pull request verification to test the exact checkout without provider credentials.
+    acceptance:
+      mode: live_probe
+      recipe: stock-install
+      constraints: [NFC-01]
+      evidence: >-
+        For each native platform, record the commit, source, released binary, manifest validation, validate-only output, install, and extension registration in a separate clean session. Confirm constitution validation checks the manifest surface.
+    flows: [run-constrained-orchestration]
+    certainty: assumed
+    status: planned
+  - id: PL-B005
+    title: Resolve trusted root settings and launch profiles
+    type: Feature
+    effort: 3
+    depends_on: [PL-B001]
+    scope:
+      in: [extensions/pig-litter/config.go, extensions/pig-litter/config_file_unix.go, extensions/pig-litter/config_file_windows.go, litter.yaml, scripts/verify-pig-litter]
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: Root trust, profile precedence, file errors, and restart snapshots match the settings contract.
+    stop_conditions:
+      - If stock PiG cannot provide the expected project trust state, hold project configuration and surface the exact host limitation to TechSpec.
+    description: >-
+      Resolve the root configuration once per open, using user settings and project settings when trusted. Apply whole-profile replacement, require the writes declaration, and resolve model, instructions, and tool ceilings when launching a child.
+    acceptance:
+      mode: live_probe
+      recipe: settings-resolution
+      evidence: >-
+        Drive the production resolver through an isolated stock root fixture with conflicting user and project files. Observe trust and precedence, errors for malformed files, and edits taking effect on reopen. PL-B006 exercises the effective profile through the installed launch path.
+    flows: [run-constrained-orchestration, delegate-work]
+    certainty: assumed
+    status: planned
+  - id: PL-B006
+    title: Hand back the result of one native child
+    type: Feature
+    effort: 5
+    depends_on: [PL-B002, PL-B003, PL-B004, PL-B005]
+    scope:
+      in:
+        - extensions/pig-litter/operations.go
+        - extensions/pig-litter/adapter.go
+        - extensions/pig-litter/tree.go
+        - extensions/pig-litter/persistence.go
+        - extensions/pig-litter
+        - README.md
+    verification:
+      command: scripts/verify-pig-litter/stock.sh smoke RUN_DIR
+      expected: An installed stock root admits a child, obtains its labeled success or failure handback, and continues.
+    stop_conditions:
+      - If a native child cannot meet verified admission, identity, or permission behavior in the product path, hold the affected launch and route the observed drift to the contract owner.
+    description: >-
+      Bind launch authority to the actual parent and use the native child host through the installed extension. Apply checkable limits and persist admission before acknowledging it for a persistent root. Send a whole, labeled success or failure handback through the shared steer path and wake an idle parent.
+    acceptance:
+      mode: live_probe
+      recipe: dependent-sessions
+      constraints: [NFC-01, NFC-02, NFC-04]
+      evidence: >-
+        An interactive stock root admits a named child before its turn starts, sends the brief, observes the selected profile and working directory, and continues from idle with the child's whole handback. Repeat with a first-turn failure and observe a failure handback. Reject an invalid model or profile, duplicate name, and conflicting writer directory before child creation. Observe the native admission entry before acknowledgement and the recovery-limit notice in an ephemeral root.
+    flows: [delegate-work, run-constrained-orchestration]
+    certainty: assumed
+    status: planned

@@ -1,0 +1,15 @@
+entries:
+  - version: v0.0.1
+    date: 2026-12-01
+    added:
+      - Start with pruning the patched preview, then deliver stock delegation, headless nested work and recovery, peer exchange, detached hosting, Linux tmux, the child overlay, macOS iTerm2, and complete release verification.
+      - Run epics in sequence using A through Z, then AA through AZ, BA through BZ, and continuing in that order.
+      - Record epic worktree and branch conventions and rebase merge with branch deletion.
+    changed:
+      - Estimate from the checked-out source and the scoped outcomes. Initial calibration has no observed diff lines per point, review rounds per point, or actual-to-estimate ratio.
+      - Count the 70,965-line patch deletion under the existing diff exclusions. Group related removals into reviewable milestones within the single pruning epic.
+    by: stage
+    upstream:
+      prd: v0.1.0
+      architecture: v0.0.2
+      tech-spec: v0.0.3

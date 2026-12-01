@@ -14,3 +14,7 @@ surfaces:
   - ".constitution/tech-spec/data-models/**"
 diff_exclusions: ["**/*.lock", "**/package-lock.json", "**/*.snap"]
 default_branch: master
+concurrency:
+  worktree: ".worktrees/{epic-id}"
+  branch: "type/description"
+  merge: rebase
