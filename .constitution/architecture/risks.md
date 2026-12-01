@@ -65,7 +65,7 @@ Each risk names what would change if its assumption fails and the follow-up that
 
 ### R10. Undelivered input is lost in a crash
 
-- **Accepted consequence.** Pending steers and undelivered handbacks aren't durable. After a crash the parent learns that its child was interrupted and doesn't get the lost handback's text. The child's stored conversation still holds its final response.
+- **Accepted consequence.** A crash discards pending steers and undelivered handbacks. A child with a persisted finished state stays finished, and its final response remains in its stored conversation. When a parent next receives a message from its owner, Pig Litter reports its interrupted children. [Halt and recovery flow](flows/halt-and-recover-tree.md)
 
 ### R11. Settings are looked up where the host doesn't look
 

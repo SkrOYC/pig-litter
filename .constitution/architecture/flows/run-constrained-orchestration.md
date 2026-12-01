@@ -14,6 +14,7 @@ The operator starts a root on a released PiG host, interactive or headless. The 
 ```mermaid
 sequenceDiagram
     actor Operator
+    participant Parent as Parent agent
     participant Host as PiG host
     participant SHost as BND-04 Session host
     participant Coord as BND-02 Tree coordinator
@@ -30,13 +31,32 @@ sequenceDiagram
     Coord->>Record: restore the tree, if one is recorded
     Note over Coord: the values hold until the root ends
 
-    Ops->>Coord: launch or wake request
-    Coord->>Coord: check active-session limit, depth, and directory rule in one step
-    alt fits
-        Coord->>SHost: create the child or start its turn
-        Coord-->>Ops: admitted
-    else does not fit
-        Coord-->>Ops: rejected with the capacity, depth, or directory reason
+    alt Launch a child
+        Parent->>Ops: launch a child
+        Ops->>Coord: admit launch
+        Coord->>Coord: check launch inputs and limits in one step
+        alt Launch admitted
+            opt Root has a stored conversation
+                Coord->>Record: persist child admission
+                Record-->>Coord: admission recorded
+            end
+            Coord-->>Ops: admitted
+            Ops-->>Parent: launch accepted
+            Coord->>SHost: create child and start its first turn
+        else Launch rejected
+            Coord-->>Ops: rejection reason
+            Ops-->>Parent: launch rejected
+        end
+    else Wake an inactive session
+        Steer->>Coord: admit wake for the session and its inactive ancestors
+        Coord->>Coord: check wake limits in one step
+        alt Wake admitted
+            Coord-->>Steer: admitted
+            Steer->>SHost: start a turn in the existing conversation
+        else Wake rejected
+            Coord-->>Steer: rejection reason
+            Note over Steer: discard the input and report the reason
+        end
     end
 
     Host->>SHost: the root's turn is about to end (headless)
@@ -56,6 +76,7 @@ sequenceDiagram
 
 - Settings and profiles loads the user-level and root-project files once, when the root starts or is reopened. A change to a file takes effect at the next root start.
 - The tree coordinator makes every admission decision in one serialized step that checks the active-session limit, the delegation depth, and the working-directory rule together.
+- A persistent root records child admission before returning success to the parent. The session host creates the child and starts its first turn after the parent receives success. [Dependent delegation flow](delegate-work.md)
 - A session holds a slot while its own turn is open, including a turn blocked in a wait, or while any of its children is active. The root counts under the same rule.
 - The directory rule compares the working directories of write-capable dependent children in the tree. Two of them can be neither equal nor nested. The root and read-only children are exempt.
 - A headless root's run is held open at the end of each turn while any descendant is active. A handback or a child's message continues the run in the same conversation. When no descendant is active, the run ends normally.

@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.3
+    date: 2026-12-01
+    fixed:
+      - "Preserve a persisted finished child after a crash, even if the crash discards its handback."
+      - Show the parent receiving launch success before the session host creates the child. Keep wake on the existing conversation.
+    by: stage
+    upstream:
+      prd: v0.1.0
   - version: v0.0.2
     date: 2026-11-28
     fixed:

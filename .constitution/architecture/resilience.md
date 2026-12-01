@@ -25,7 +25,7 @@ Pig Litter is tooling that runs inside an operator's terminal session. Its cross
 - **The sender owns retries.** A failed send is reported with its reason and never retried. A send for which only the write is known is reported as sent with delivery unconfirmed. This serves NFC-06.
 - **Bounded backlog.** Each session holds a bounded number of pending steers. A send beyond the bound fails as recipient busy. Handbacks are exempt because nobody can resend them.
 - **Bounded waits.** Every wait has a timeout no greater than the configured maximum and ends early on the selected child's message, handback, crash, or stop. This serves NFC-05.
-- **A crash is visible.** A child cut off by a crash reports as interrupted, and its parent receives a notice when the root returns.
+- **A crash is visible.** A child cut off by a crash reports as interrupted. When the parent next receives a message from its owner, Pig Litter includes a labeled notice. [Halt and recovery flow](flows/halt-and-recover-tree.md)
 - **Limits are stated.** When the released host can't support an interaction, the session host states it at the point of use, and the result of the operation carries the statement.
 
 ## State integrity
@@ -33,8 +33,8 @@ Pig Litter is tooling that runs inside an operator's terminal session. Its cross
 - **One writer per tree.** The tree coordinator serializes every admission and state change, so two launches or wakes can't both take the last slot. This serves NFC-04.
 - **A slot is freed only on confirmation.** A session's slot is released when the session host confirms its turn has ended, not when a pause or stop is requested.
 - **Record before acknowledging.** A persistent root records a child admission or a detached launch before returning success. Recovery includes an acknowledged launch even when a crash precedes its first turn.
-- **Restore is conservative.** A session recorded as active is restored as interrupted after a crash and as paused after an orderly end. Nothing resumes by itself.
-- **Pending steers aren't durable.** A steer accepted for an active session and not yet delivered is lost if the process dies. Handbacks that were not yet delivered are also lost, and the parent learns of the child through the recovery notice.
+- **Restore is conservative.** Pig Litter restores an active session as interrupted after a crash and as paused after an orderly end. A child with a persisted finished state stays finished. Restored sessions wait for input.
+- **Pending input stays in memory.** A crash discards pending steers and undelivered handbacks.
 
 ## Telemetry
 
