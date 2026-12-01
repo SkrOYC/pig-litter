@@ -62,7 +62,7 @@ tickets:
       recipe: child-overlay
       constraints: [NFC-01, NFC-03, NFC-06]
       evidence: >-
-        On the released interactive host on Linux and macOS, list a nested child and a detached root. Open the child, observe live text and tool status, and verify actual operator-labeled input reaches its turn. Check capacity refusal, a stop while the view is open, and focus after closing. The detached entry has only peer-visible fields and agent calls return zero private transcript entries.
+        On the released interactive host on Linux and macOS, list a nested child and a detached root. Open the child, observe live text and tool status, and verify actual operator-labeled input reaches its turn. Check capacity refusal, a stop while the view is open, and focus after closing. The detached entry has only peer-visible fields and agent calls return zero private transcript entries. Reopen the root after removing the nested child's profile file. Verify its session list entry displays the launch-time profile name.
     flows: [follow-and-steer-child, control-child-lifecycle, launch-detached-session]
     certainty: assumed
     status: planned
