@@ -7,7 +7,10 @@ import (
 )
 
 func TestChildDirectoryResolvesAndChecksCallerDirectory(t *testing.T) {
-	base := t.TempDir()
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	child := filepath.Join(base, "child's workspace")
 	if err := os.Mkdir(child, 0o700); err != nil {
 		t.Fatal(err)

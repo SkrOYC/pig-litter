@@ -1,6 +1,7 @@
 package piglitter
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -19,11 +20,11 @@ func childDirectory(base, requested string) (string, error) {
 	}
 	path, err = filepath.EvalSymlinks(path)
 	if err != nil {
-		return "", reject("rejected", fmt.Sprintf("child cwd is unavailable: %v", err))
+		return "", fmt.Errorf("child cwd is unavailable: %w", err)
 	}
 	info, err := os.Stat(path)
 	if err != nil || !info.IsDir() {
-		return "", reject("rejected", "child cwd must be an existing directory")
+		return "", errors.New("child cwd must be an existing directory")
 	}
 	return path, nil
 }

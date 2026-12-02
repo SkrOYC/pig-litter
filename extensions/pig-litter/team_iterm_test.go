@@ -26,10 +26,10 @@ func TestITermProcessDiscoveryUsesUIDAndExecutableIdentity(t *testing.T) {
 		t.Fatalf("candidate process IDs = %v", candidates)
 	}
 	for path, want := range map[string]bool{
-		"/Applications/iTerm.app/Contents/MacOS/iTerm2":             true,
+		"/Applications/iTerm.app/Contents/MacOS/iTerm2":           true,
 		"/Users/test/Apps/Custom iTerm.app/Contents/MacOS/iTerm2": true,
-		"/Applications/iTerm.app/Contents/MacOS/iTerm2Helper":       false,
-		"/Applications/not-a-bundle/Contents/MacOS/iTerm2":          false,
+		"/Applications/iTerm.app/Contents/MacOS/iTerm2Helper":     false,
+		"/Applications/not-a-bundle/Contents/MacOS/iTerm2":        false,
 		"/bin/sh": false,
 	} {
 		if got := itermApplicationExecutable(path); got != want {
