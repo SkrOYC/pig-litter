@@ -1,9 +1,9 @@
-# Collaboration contract
+# Collaboration verification
 
-The self-contained catalog at [requirements.json](../scripts/testdata/collaboration/requirements.json) defines Pig Litter's collaboration requirements and acceptance scenarios.
+This checkout verifies that Pig Litter registers on stock PiG 0.8.0. The check validates the source extension and standalone executable, then loads the source through the Piglet. It confirms that the extension registers one status command and zero agent tools.
 
-Each requirement names its behavior, owning capability, acceptance scenario, and evidence state. Its reference describes the project requirement, using the requirement ID as its section. No external research files are required.
+To reproduce the registration check locally, follow the verification steps in the README. [Verify the checkout](../README.md#verify-the-checkout)
 
-The verification tools validate catalog structure and collect product evidence. A planned scenario is not a passing result. Evidence applies only to the platform, architecture, and behavior actually verified.
+The native platform results cover registration on Linux and macOS, each on x64 and arm64. The record includes the host build, archive checksums, and SDK versions. [Stock PiG platform registration](../.constitution/evidence/PL-A003/registration.md)
 
-Run the catalog checks with `direnv exec . go -C scripts test ./cmd/verify-lifecycle -run CollaborationCatalog`.
+The architecture flow describes the collaboration design. [Run a constrained tree on an unmodified host](../.constitution/architecture/flows/run-constrained-orchestration.md)
