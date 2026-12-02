@@ -1,6 +1,10 @@
 package piglitter
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"unicode/utf8"
+)
 
 func TestPaintTextTerminalControls(t *testing.T) {
 	for _, test := range []struct{ input, want string }{
@@ -34,5 +38,18 @@ func TestPaintTextTerminalControls(t *testing.T) {
 	}
 	if got := paintText("one\r\ntwo\nthree", false); got != "one two three" {
 		t.Fatalf("metadata lines = %q", got)
+	}
+}
+
+func TestPaintTextLimit(t *testing.T) {
+	large := strings.Repeat("👩🏽‍💻", 6000)
+	clean := paintText(large, true)
+	if !strings.HasSuffix(clean, " [display text clipped]") || !utf8.ValidString(clean) || len(clean) > paintByteLimit+len(" [display text clipped]") {
+		t.Fatal("unbounded or invalid paint text")
+	}
+	for _, cluster := range strings.Split(strings.TrimSuffix(clean, " [display text clipped]"), "👩🏽‍💻") {
+		if cluster != "" {
+			t.Fatalf("clipped grapheme = %q", cluster)
+		}
 	}
 }

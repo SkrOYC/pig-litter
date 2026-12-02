@@ -36,6 +36,7 @@ fi
 
 scratch="$(mktemp -d)"
 scratch="$(cd "$scratch" && pwd -P)"
+rpc_pid=""
 cleanup() {
   if [[ -n "${rpc_pid:-}" ]]; then
     kill "$rpc_pid" 2>/dev/null || true
@@ -120,7 +121,11 @@ while IFS= read -r path; do
   cmp "$staged_sdk/$path" "$module_sdk/$path"
 done < "$evidence_dir/source-staged-sdk-files.txt"
 cp "$staged_sdk/.pig-sdk-version" "$evidence_dir/source-staged-sdk-version.txt"
-shasum -a 256 "$runner" > "$evidence_dir/source-runner.sha256"
+if command -v sha256sum >/dev/null; then
+  sha256sum "$runner" > "$evidence_dir/source-runner.sha256"
+else
+  shasum -a 256 "$runner" > "$evidence_dir/source-runner.sha256"
+fi
 
 piglet_report="$evidence_dir/piglet-manifest.json"
 pig piglet validate ./piglet.yaml --json --no-input > "$piglet_report"
