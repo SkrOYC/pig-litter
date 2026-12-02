@@ -133,7 +133,9 @@ closeout:
       type: changed
       text: Verified Pig Litter registration on released PiG and SDK 0.8.0 on native Linux and macOS, each on amd64 and arm64.
   candidate_terms: []
-  routed_upstream: []
+  routed_upstream:
+    - stage: tasks
+      item: Refresh PL-E003 scope pointers to the retained process and process-watch files when planning Epic E. Epic E already owns the enclosing extension directory.
   follow_ups: []
   settled: []
   code_decisions:
