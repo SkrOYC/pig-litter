@@ -24,7 +24,7 @@ bill_of_materials:
       version: v0.8.0
       date: 2026-11-28
       note: The SDK tag resolves to the host release commit 73585394f40cde45fd40889db265179ac3c2af99.
-    assumption: The target SDK replaces the checkout's 0.7.0 pin during implementation.
+    assumption: Both Go module graphs resolve the released extension SDK at v0.8.0. PL-A003 verified registration with the matching PiG host on all four native runners. Full stock compatibility requires the applicable behavior checks under NFC-01.
   - name: Go toolchain
     role: language
     version: go1.27.4

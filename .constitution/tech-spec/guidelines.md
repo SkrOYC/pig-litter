@@ -213,7 +213,7 @@ The owner chose GitHub Actions for the open source project and delegated the run
 
 Prefer focused behavior checks through the shipped interface. Use isolated unit checks for cases where they provide decisive evidence. Keep test workflows and publication workflows independent. Use the candidate revision, exact binary identity, environment, outcome, and run reference in each verification record. Keep evidence concise and retain full logs with the run. Strip private grants and unrelated conversation content from shared evidence.
 
-The `scripts/test-pig-litter.sh` file exists and exercises the current repository Go modules. The existing platform workflow registers the preview extension. Stock compatibility requires the candidate host, matching released SDK modules, and stock verification. Preserve the existing native runner coverage while adapting the harness. [Preview platform workflow](../../.github/workflows/verify-pig-platforms.yml) [Preview environment](../../devenv.nix)
+Run `scripts/test-pig-litter.sh` for local Go tests, race checks, vet, and builds. The platform workflow checks the official PiG 0.8.0 archives and matching released Go modules. It builds and verifies the Pig Litter registration on Linux and macOS, each on amd64 and arm64. PL-A003 recorded successful registration on all four native runners. Full stock compatibility requires the applicable behavior checks for each declared platform and parent mode under NFC-01. [Native platform workflow](../../.github/workflows/verify-pig-platforms.yml) [PL-A003 registration evidence](../evidence/PL-A003/registration.md) [Product compatibility meter](../prd/constraints.yaml)
 
 ## Verification recipes
 
