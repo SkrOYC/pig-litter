@@ -15,7 +15,7 @@ import (
 )
 
 func init() {
-	if len(os.Args) != 3 || os.Args[1] != "--pig-litter-member" {
+	if len(os.Args) != 3 || os.Args[1] != "--pane-test-fixture" {
 		return
 	}
 	cwd, err := os.Getwd()
@@ -67,23 +67,23 @@ func TestTmuxPaneOwnershipAndArgumentIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	nonce := "0123456789abcdef0123456789abcdef"
-	manifest := filepath.Join(root, "member-"+nonce+".json")
-	pane, err := server.launch(ctx, tmuxLaunch{executable: executable, manifest: manifest, cwd: cwd, nonce: nonce})
+	marker := filepath.Join(root, "fixture-"+nonce)
+	pane, err := server.launch(ctx, tmuxLaunch{executable: executable, args: []string{"--pane-test-fixture", marker}, cwd: cwd})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = pane.close(context.Background()) }()
 	for {
-		contents, err := os.ReadFile(manifest + ".ready")
+		contents, err := os.ReadFile(marker + ".ready")
 		if err == nil {
 			if string(contents) != cwd {
-				t.Fatalf("member cwd = %q, want %q", contents, cwd)
+				t.Fatalf("fixture cwd = %q, want %q", contents, cwd)
 			}
 			break
 		}
 		select {
 		case <-ctx.Done():
-			t.Fatal("member did not become ready")
+			t.Fatal("fixture did not become ready")
 		case <-time.After(10 * time.Millisecond):
 		}
 	}
@@ -105,7 +105,7 @@ func TestTmuxPaneOwnershipAndArgumentIsolation(t *testing.T) {
 	if len(panes) != 2 || !strings.Contains(strings.Join(panes, " "), unrelated) {
 		t.Fatalf("cleanup changed an unrelated pane: %q", panes)
 	}
-	bad := tmuxLaunch{executable: executable, manifest: manifest, cwd: cwd + "\n", nonce: nonce}
+	bad := tmuxLaunch{executable: executable, args: []string{"--pane-test-fixture", marker}, cwd: cwd + "\n"}
 	if _, err := server.launch(ctx, bad); err == nil {
 		t.Fatal("accepted a control character in cwd")
 	}
@@ -125,7 +125,7 @@ func TestTmuxPaneOwnershipAndArgumentIsolation(t *testing.T) {
 	dropped := server
 	dropped.command = wrapper
 	newNonce := "fedcba9876543210fedcba9876543210"
-	_, err = dropped.launch(ctx, tmuxLaunch{executable: executable, manifest: filepath.Join(root, "member-"+newNonce+".json"), cwd: cwd, nonce: newNonce})
+	_, err = dropped.launch(ctx, tmuxLaunch{executable: executable, args: []string{"--pane-test-fixture", filepath.Join(root, "fixture-"+newNonce)}, cwd: cwd})
 	if err == nil || !strings.Contains(err.Error(), "owned pane was removed") {
 		t.Fatalf("lost allocation reply = %v", err)
 	}

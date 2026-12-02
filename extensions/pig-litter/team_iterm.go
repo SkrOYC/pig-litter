@@ -15,8 +15,8 @@ import (
 )
 
 type itermServer struct {
-	pid                                            int
-	birth, executable, window, target, tty, helper string
+	pid                                    int
+	birth, executable, window, target, tty string
 }
 
 var itermSessionID = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -173,25 +173,21 @@ func itermApplicationExecutable(path string) bool {
 	return filepath.Ext(bundle) == ".app"
 }
 
-func currentITermMemberEnvironment(ctx context.Context, sourcePath string, hostPID int, hostBirth, hostScope string) (tmuxMemberEnvironment, error) {
+func itermFromProcess(ctx context.Context, hostPID int, hostBirth, hostScope string) (tmuxServer, error) {
 	if runtime.GOOS != "darwin" {
-		return tmuxMemberEnvironment{}, errors.New("iTerm2 requires macOS")
+		return tmuxServer{}, errors.New("iTerm2 requires macOS")
 	}
-	helper, err := nativeMemberExecutable(ctx, sourcePath)
-	if err != nil {
-		return tmuxMemberEnvironment{}, err
-	}
-	scope, err := memberProcessScope(os.Getpid())
+	scope, err := processScope(os.Getpid())
 	if err != nil || scope != hostScope {
-		return tmuxMemberEnvironment{}, errors.New("host process scope is unavailable or changed")
+		return tmuxServer{}, errors.New("host process scope is unavailable or changed")
 	}
 	tty, err := processTTY(ctx, hostPID, hostBirth)
 	if err != nil {
-		return tmuxMemberEnvironment{}, fmt.Errorf("identify lead terminal: %w", err)
+		return tmuxServer{}, fmt.Errorf("identify root terminal: %w", err)
 	}
 	output, err := exec.CommandContext(ctx, "/bin/ps", "-axo", "uid=,pid=,command=").Output()
 	if err != nil {
-		return tmuxMemberEnvironment{}, errors.New("iTerm2 application processes cannot be inspected")
+		return tmuxServer{}, errors.New("iTerm2 application processes cannot be inspected")
 	}
 	var pid int
 	var birth, executable string
@@ -201,43 +197,43 @@ func currentITermMemberEnvironment(ctx context.Context, sourcePath string, hostP
 			continue
 		}
 		if err != nil {
-			return tmuxMemberEnvironment{}, errors.New("iTerm2 process identity is uncertain")
+			return tmuxServer{}, errors.New("iTerm2 process identity is uncertain")
 		}
-		path, err := memberProcessPath(candidate, candidateBirth, helper)
+		path, err := processPath(candidate, candidateBirth)
 		if err != nil {
 			if _, birthErr := processBirth(candidate); errors.Is(birthErr, os.ErrNotExist) {
 				continue
 			}
-			return tmuxMemberEnvironment{}, errors.New("iTerm2 process executable is uncertain")
+			return tmuxServer{}, errors.New("iTerm2 process executable is uncertain")
 		}
 		if !itermApplicationExecutable(path) {
 			continue
 		}
-		candidateScope, err := memberProcessScope(candidate)
+		candidateScope, err := processScope(candidate)
 		if err != nil || candidateScope != scope {
-			return tmuxMemberEnvironment{}, errors.New("iTerm2 process scope is unavailable or changed")
+			return tmuxServer{}, errors.New("iTerm2 process scope is unavailable or changed")
 		}
 		if pid != 0 {
-			return tmuxMemberEnvironment{}, errors.New("multiple iTerm2 application processes are present")
+			return tmuxServer{}, errors.New("multiple iTerm2 application processes are present")
 		}
 		pid, birth, executable = candidate, candidateBirth, path
 	}
 	if pid == 0 {
-		return tmuxMemberEnvironment{}, errors.New("iTerm2 application process was not found")
+		return tmuxServer{}, errors.New("iTerm2 application process was not found")
 	}
 	value, err := itermCall(ctx, itermFind, tty, "tty")
 	if err != nil {
-		return tmuxMemberEnvironment{}, err
+		return tmuxServer{}, err
 	}
 	window, target, foundTTY, err := parseITermSession(value)
 	if err != nil || foundTTY != tty {
-		return tmuxMemberEnvironment{}, errors.New("lead process is not in an identifiable iTerm2 session")
+		return tmuxServer{}, errors.New("root process is not in an identifiable iTerm2 session")
 	}
-	server := &itermServer{pid: pid, birth: birth, executable: executable, window: window, target: target, tty: tty, helper: helper}
+	server := &itermServer{pid: pid, birth: birth, executable: executable, window: window, target: target, tty: tty}
 	if err := server.verify(ctx); err != nil {
-		return tmuxMemberEnvironment{}, err
+		return tmuxServer{}, err
 	}
-	return tmuxMemberEnvironment{server: tmuxServer{socket: executable, pid: pid, birth: birth, target: target, iterm: server}, executable: helper, usePiDirs: os.Getenv("PIG_USE_PI_DIRS") == "1"}, nil
+	return tmuxServer{socket: executable, pid: pid, birth: birth, target: target, iterm: server}, nil
 }
 
 func (server *itermServer) verifyApp() error {
@@ -245,7 +241,7 @@ func (server *itermServer) verifyApp() error {
 	if err != nil || birth != server.birth {
 		return errors.New("iTerm2 application identity changed")
 	}
-	matches, err := memberProcessMatchesExecutable(server.pid, server.birth, server.executable, server.helper)
+	matches, err := processMatchesExecutable(server.pid, server.birth, server.executable)
 	if err != nil || !matches {
 		return errors.New("iTerm2 application executable changed")
 	}
@@ -262,19 +258,21 @@ func (server *itermServer) verify(ctx context.Context) error {
 	}
 	window, id, tty, err := parseITermSession(value)
 	if err != nil || window != server.window || id != server.target || tty != server.tty {
-		return errors.New("iTerm2 lead session identity changed")
+		return errors.New("iTerm2 root session identity changed")
 	}
 	return server.verifyApp()
 }
 
-func (server *itermServer) launch(ctx context.Context, owner tmuxServer, launch tmuxLaunch) (tmuxPane, error) {
-	if err := launch.validate(); err != nil {
+// launch starts the supplied command in an iTerm2 pane. The executable sets
+// its own working directory.
+func (server *itermServer) launch(ctx context.Context, owner tmuxServer, executable string, args []string) (tmuxPane, error) {
+	if err := validatePaneCommand(executable, args); err != nil {
 		return tmuxPane{}, err
 	}
 	if err := server.verify(ctx); err != nil {
 		return tmuxPane{}, err
 	}
-	command := launch.executable + " --pig-litter-member " + launch.manifest
+	command := strings.Join(append([]string{executable}, args...), " ")
 	value, err := itermCall(ctx, itermSplit, server.window, server.target, server.tty, command)
 	if err != nil {
 		return tmuxPane{}, fmt.Errorf("iTerm pane allocation is uncertain: %w", err)
@@ -289,7 +287,7 @@ func (server *itermServer) launch(ctx context.Context, owner tmuxServer, launch 
 	for {
 		output, err := exec.CommandContext(ctx, "/bin/ps", "-axo", "pid=,tty=,command=").Output()
 		if err != nil {
-			return tmuxPane{}, fmt.Errorf("identify iTerm member process: %w", err)
+			return tmuxPane{}, fmt.Errorf("identify iTerm pane process: %w", err)
 		}
 		for _, line := range strings.Split(string(output), "\n") {
 			fields := strings.Fields(line)
@@ -298,7 +296,7 @@ func (server *itermServer) launch(ctx context.Context, owner tmuxServer, launch 
 			}
 			pid, err := strconv.Atoi(fields[0])
 			if err != nil || pid <= 0 || pane.pid != 0 {
-				return tmuxPane{}, errors.New("iTerm member process identity is ambiguous")
+				return tmuxPane{}, errors.New("iTerm pane process identity is ambiguous")
 			}
 			pane.pid = pid
 		}
@@ -307,7 +305,7 @@ func (server *itermServer) launch(ctx context.Context, owner tmuxServer, launch 
 			if err != nil {
 				return tmuxPane{}, err
 			}
-			if err := server.verifyPane(ctx, memberPaneIdentity{ID: pane.id, PID: pane.pid, Birth: pane.birth, Command: pane.command, TTY: pane.tty}); err != nil {
+			if err := server.verifyPane(ctx, pane); err != nil {
 				return tmuxPane{}, err
 			}
 			return pane, nil
@@ -316,32 +314,32 @@ func (server *itermServer) launch(ctx context.Context, owner tmuxServer, launch 
 		case <-ctx.Done():
 			return tmuxPane{}, ctx.Err()
 		case <-deadline.C:
-			return tmuxPane{}, errors.New("iTerm member process could not be identified; ownership retained")
+			return tmuxPane{}, errors.New("iTerm pane process could not be identified; ownership retained")
 		case <-time.After(20 * time.Millisecond):
 		}
 	}
 }
 
-func (server *itermServer) verifyPane(ctx context.Context, pane memberPaneIdentity) error {
+func (server *itermServer) verifyPane(ctx context.Context, pane tmuxPane) error {
 	if err := server.verify(ctx); err != nil {
 		return err
 	}
-	value, err := itermCall(ctx, itermFind, pane.ID, "id")
+	value, err := itermCall(ctx, itermFind, pane.id, "id")
 	if err != nil {
 		return err
 	}
 	window, id, tty, err := parseITermSession(value)
-	if err != nil || window != server.window || id != pane.ID || tty != pane.TTY || id == server.target {
+	if err != nil || window != server.window || id != pane.id || tty != pane.tty || id == server.target {
 		return errors.New("iTerm owned pane identity changed")
 	}
-	processTTY, err := processTTY(ctx, pane.PID, pane.Birth)
-	if err != nil || processTTY != pane.TTY {
-		return errors.New("iTerm member process terminal changed")
+	processTTY, err := processTTY(ctx, pane.pid, pane.birth)
+	if err != nil || processTTY != pane.tty {
+		return errors.New("iTerm pane process terminal changed")
 	}
-	executable, _, ok := strings.Cut(pane.Command, " ")
-	matches, err := memberProcessMatchesExecutable(pane.PID, pane.Birth, executable, server.helper)
+	executable, _, ok := strings.Cut(pane.command, " ")
+	matches, err := processMatchesExecutable(pane.pid, pane.birth, executable)
 	if !ok || err != nil || !matches {
-		return errors.New("iTerm member executable changed")
+		return errors.New("iTerm pane executable changed")
 	}
 	return server.verifyApp()
 }
@@ -363,17 +361,17 @@ func (server *itermServer) close(ctx context.Context, pane tmuxPane) error {
 	}
 	birth, birthErr := processBirth(pane.pid)
 	if birthErr == nil && birth != pane.birth || birthErr != nil && !errors.Is(birthErr, os.ErrNotExist) {
-		return errors.New("iTerm member process identity changed; refusing cleanup")
+		return errors.New("iTerm pane process identity changed; refusing cleanup")
 	}
 	if birthErr == nil {
 		currentTTY, err := processTTY(ctx, pane.pid, pane.birth)
 		if err != nil || currentTTY != pane.tty {
-			return errors.New("iTerm member process terminal changed; refusing cleanup")
+			return errors.New("iTerm pane process terminal changed; refusing cleanup")
 		}
 		executable, _, ok := strings.Cut(pane.command, " ")
-		matches, err := memberProcessMatchesExecutable(pane.pid, pane.birth, executable, server.helper)
+		matches, err := processMatchesExecutable(pane.pid, pane.birth, executable)
 		if !ok || err != nil || !matches {
-			return errors.New("iTerm member executable changed; refusing cleanup")
+			return errors.New("iTerm pane executable changed; refusing cleanup")
 		}
 	}
 	if err := server.verifyApp(); err != nil {
@@ -381,46 +379,4 @@ func (server *itermServer) close(ctx context.Context, pane tmuxPane) error {
 	}
 	_, err = itermCall(ctx, itermClose, window, id, tty)
 	return err
-}
-
-func itermServerFromIdentity(identity memberServerIdentity, helper string) tmuxServer {
-	server := &itermServer{pid: identity.PID, birth: identity.Birth, executable: identity.Socket, window: identity.Window, target: identity.Target, tty: identity.TTY, helper: helper}
-	return tmuxServer{socket: identity.Socket, pid: identity.PID, birth: identity.Birth, target: identity.Target, iterm: server}
-}
-
-func confirmOldITermMemberGone(ctx context.Context, ownership *memberOwnership) error {
-	server := itermServerFromIdentity(ownership.Server, ownership.Executable).iterm
-	if err := server.verifyApp(); err != nil {
-		return reject("unavailable", "previous iTerm application is unavailable or changed")
-	}
-	value, err := itermCall(ctx, itermFind, ownership.Pane.ID, "id")
-	if err != nil || value != "missing" {
-		return reject("unavailable", "previous iTerm pane still exists or is uncertain")
-	}
-	if err := server.verifyApp(); err != nil {
-		return reject("unavailable", "previous iTerm application changed during reconciliation")
-	}
-	return nil
-}
-
-func confirmReservedITermUnstarted(ctx context.Context, ownership *memberOwnership, scope string) error {
-	server := itermServerFromIdentity(ownership.Server, ownership.Executable).iterm
-	serverScope, err := memberProcessScope(server.pid)
-	if err != nil || serverScope != scope || server.verify(ctx) != nil {
-		return reject("unavailable", "native iTerm application or lead session is unavailable or changed")
-	}
-	output, err := exec.CommandContext(ctx, "/bin/ps", "-axo", "command=").Output()
-	if err != nil {
-		return reject("unavailable", "native iTerm processes cannot be verified")
-	}
-	command := ownership.Executable + " --pig-litter-member " + ownership.Manifest
-	for _, line := range strings.Split(string(output), "\n") {
-		if strings.TrimSpace(line) == command {
-			return reject("unavailable", "native iTerm allocation may have started")
-		}
-	}
-	if err := server.verify(ctx); err != nil {
-		return reject("unavailable", "native iTerm application or lead session changed")
-	}
-	return nil
 }

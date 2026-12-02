@@ -59,7 +59,7 @@ jobs:
         with:
           go-version: '1.27.4'
           cache: false
-      - name: Verify registration
+      - name: Verify released PiG registration
         id: verify
         timeout-minutes: 45
         shell: bash

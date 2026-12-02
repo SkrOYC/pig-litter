@@ -2,10 +2,14 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-directory="$root/extensions/pig-litter/dist"
-mkdir -p "$directory"
+destination="${1:-$root/extensions/pig-litter/dist/pig-litter}"
+if [[ $# -gt 1 ]]; then
+  printf 'usage: %s [DESTINATION]\n' "$0" >&2
+  exit 2
+fi
+mkdir -p "$(dirname "$destination")"
+directory="$(cd "$(dirname "$destination")" && pwd -P)"
 temporary="$(mktemp "$directory/.pig-litter.XXXXXXXX")"
 trap 'rm -f "$temporary"' EXIT
-go -C "$root/scripts" build -mod=readonly -tags teammate_native -trimpath -buildvcs=false -o "$temporary" ./cmd/pig-litter
-[[ "$("$temporary" --pig-litter-member-check)" == "pig-litter-native-member-v1" ]]
-mv "$temporary" "$directory/pig-litter"
+GOWORK=off go -C "$root/scripts" build -mod=readonly -trimpath -buildvcs=false -o "$temporary" ./cmd/pig-litter
+mv "$temporary" "$directory/$(basename "$destination")"

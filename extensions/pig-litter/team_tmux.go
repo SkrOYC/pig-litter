@@ -24,9 +24,8 @@ type tmuxServer struct {
 
 type tmuxLaunch struct {
 	executable string
-	manifest   string
+	args       []string
 	cwd        string
-	nonce      string
 }
 
 type tmuxPane struct {
@@ -46,13 +45,12 @@ type tmuxPaneState struct {
 }
 
 var tmuxPaneID = regexp.MustCompile(`^%[0-9]+$`)
-var tmuxLaunchNonce = regexp.MustCompile(`^[0-9a-f]{32}$`)
 
 func tmuxFromEnvironment(ctx context.Context, socketEnv, target string) (tmuxServer, error) {
 	var server tmuxServer
 	last := strings.LastIndexByte(socketEnv, ',')
 	if last < 0 {
-		return server, errors.New("tmux is not active; run the lead in tmux or choose embedded")
+		return server, errors.New("tmux is not active")
 	}
 	prefix := socketEnv[:last]
 	middle := strings.LastIndexByte(prefix, ',')
@@ -65,7 +63,7 @@ func tmuxFromEnvironment(ctx context.Context, socketEnv, target string) (tmuxSer
 	}
 	command, err := exec.LookPath("tmux")
 	if err != nil {
-		return server, errors.New("tmux executable is unavailable; install tmux or choose embedded")
+		return server, errors.New("tmux executable is unavailable")
 	}
 	birth, err := processBirth(pid)
 	if err != nil {
@@ -107,21 +105,6 @@ func (server tmuxServer) verify(ctx context.Context) error {
 	return nil
 }
 
-func (server tmuxServer) backend() backendRequest {
-	if server.iterm != nil {
-		return backendITerm
-	}
-	return backendTmux
-}
-
-func (server tmuxServer) identity() memberServerIdentity {
-	identity := memberServerIdentity{Socket: server.socket, PID: server.pid, Birth: server.birth, Target: server.target}
-	if server.iterm != nil {
-		identity.Window, identity.TTY = server.iterm.window, server.iterm.tty
-	}
-	return identity
-}
-
 func safeLaunchPath(path string) bool {
 	if !filepath.IsAbs(path) || filepath.Clean(path) != path {
 		return false
@@ -134,19 +117,30 @@ func safeLaunchPath(path string) bool {
 	return true
 }
 
-func (launch tmuxLaunch) validate() error {
-	if !safeLaunchPath(launch.executable) || !safeLaunchPath(launch.manifest) {
-		return errors.New("native member executable and manifest need absolute paths without shell metacharacters")
+func validatePaneCommand(executable string, args []string) error {
+	if !safeLaunchPath(executable) {
+		return errors.New("pane executable must be an absolute path without shell metacharacters")
 	}
-	if !tmuxLaunchNonce.MatchString(launch.nonce) || filepath.Base(launch.manifest) != "member-"+launch.nonce+".json" {
-		return errors.New("native member manifest must contain its unique launch nonce")
+	for _, arg := range args {
+		if arg == "" || strings.IndexFunc(arg, func(r rune) bool {
+			return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("/._-:=", r))
+		}) >= 0 {
+			return errors.New("pane arguments must be nonempty and contain no shell metacharacters")
+		}
+	}
+	return nil
+}
+
+func (launch tmuxLaunch) validate() error {
+	if err := validatePaneCommand(launch.executable, launch.args); err != nil {
+		return err
 	}
 	if !filepath.IsAbs(launch.cwd) || strings.IndexFunc(launch.cwd, unicode.IsControl) >= 0 {
-		return errors.New("native member cwd must be an absolute directory without control characters")
+		return errors.New("pane cwd must be an absolute directory without control characters")
 	}
-	actual, err := canonicalTeamDirectory(launch.cwd)
+	actual, err := childDirectory("", launch.cwd)
 	if err != nil || actual != launch.cwd {
-		return errors.New("native member cwd must name an existing canonical directory")
+		return errors.New("pane cwd must name an existing canonical directory")
 	}
 	return nil
 }
@@ -224,17 +218,27 @@ func (server tmuxServer) rollbackLaunch(command string) error {
 }
 
 func (server tmuxServer) launch(ctx context.Context, launch tmuxLaunch) (tmuxPane, error) {
-	if server.iterm != nil {
-		return server.iterm.launch(ctx, server, launch)
-	}
 	if err := launch.validate(); err != nil {
 		return tmuxPane{}, err
 	}
 	if err := server.verify(ctx); err != nil {
 		return tmuxPane{}, err
 	}
-	command := launch.executable + " --pig-litter-member " + launch.manifest
-	output, err := server.call(ctx, "split-window", "-d", "-P", "-F", tmuxPaneFormat, "-t", server.target, "-c", launch.cwd, "--", launch.executable, "--pig-litter-member", launch.manifest)
+	// The caller supplies unique launch arguments so a lost reply can be
+	// reconciled against the exact command recorded by tmux.
+	argv := append([]string{launch.executable}, launch.args...)
+	command := strings.Join(argv, " ")
+	panes, err := server.panes(ctx)
+	if err != nil {
+		return tmuxPane{}, err
+	}
+	for _, pane := range panes {
+		if pane.command == command {
+			return tmuxPane{}, errors.New("an existing pane uses the launch command")
+		}
+	}
+	args := []string{"split-window", "-d", "-P", "-F", tmuxPaneFormat, "-t", server.target, "-c", launch.cwd, "--"}
+	output, err := server.call(ctx, append(args, argv...)...)
 	if err != nil {
 		if cleanupErr := server.rollbackLaunch(command); cleanupErr != nil {
 			return tmuxPane{}, fmt.Errorf("pane allocation could not be confirmed: %w; cleanup: %v", err, cleanupErr)
@@ -254,7 +258,7 @@ func (server tmuxServer) launch(ctx context.Context, launch tmuxLaunch) (tmuxPan
 		cleanupCtx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 		cleanupErr := pane.close(cleanupCtx)
-		return tmuxPane{}, errors.Join(fmt.Errorf("identify native member process: %w", err), cleanupErr)
+		return tmuxPane{}, errors.Join(fmt.Errorf("identify pane process: %w", err), cleanupErr)
 	}
 	return pane, nil
 }
