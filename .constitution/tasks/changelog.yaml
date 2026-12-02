@@ -1,4 +1,17 @@
 entries:
+  - version: v0.0.4
+    date: 2026-12-02
+    changed:
+      - "Verified Pig Litter registration on released PiG and SDK 0.8.0 on native Linux and macOS, each on amd64 and arm64."
+      - "EPIC-A Prune the patched preview archived: 4 tickets, 17 points, 161078 diff lines, 3 review rounds"
+    by: reconcile
+    removed:
+      - "Retired the patched preview runtime, legacy collaboration surfaces, and their dedicated fixtures."
+    fast_lane_through: 5cb5d320260ec5a820036b4afe8d7c8036f56301
+    upstream:
+      prd: v0.1.0
+      architecture: v0.0.3
+      tech-spec: v0.0.5
   - version: v0.0.3
     date: 2026-12-01
     fixed:

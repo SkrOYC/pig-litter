@@ -1,10 +1,7 @@
 decisions:
   - id: OD-01
     question: "How does Pig Litter keep an unattended stock PiG 0.7.0 session alive and reachable: a headless root whose descendants are still active, and a background detached session that outlives its launcher?"
-    blocks:
-      - CAP-039
-      - CAP-047
-      - CAP-062
+    blocks: [CAP-039, CAP-047, CAP-062]
     options:
       - name: Print mode held open by the extension
         pros:
@@ -12,7 +9,7 @@ decisions:
           - No helper process to build or supervise.
         cons:
           - Stock print mode exits when its prompts are processed unless the hook holds it. The behavior is unmeasured.
-          - A background session started from an extension must still escape the host's process-group kill.
+          - "A background session started from an extension must still escape the host's process-group kill."
       - name: RPC mode with an input channel held by a helper
         pros:
           - "RPC mode is long-lived by design and accepts prompt, steer, and abort commands."
@@ -23,7 +20,7 @@ decisions:
         pros:
           - The terminal multiplexer owns the process. No dependency on unmeasured host behavior.
         cons:
-          - A headless root or a root in a plain terminal can't launch detached sessions.
+          - "A headless root or a root in a plain terminal can't launch detached sessions."
           - Leaves the headless keep-alive ruling unsupported.
     recommendation: Print mode held open by the extension
     closure: spike

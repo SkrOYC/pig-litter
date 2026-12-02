@@ -1,4 +1,10 @@
 entries:
+  - version: v0.0.5
+    date: 2026-12-02
+    by: reconcile
+    changed:
+      - "tech-spec/guidelines.md: Record stock registration and the four-runner verification result while retaining the full compatibility meter. (b0e39c37930d5ef365f65d9c103e777260d8d96a, EPIC-A)"
+      - "tech-spec/stack.yaml: Reflect the released extension SDK used by both Go modules. (b0e39c37930d5ef365f65d9c103e777260d8d96a, EPIC-A)"
   - version: v0.0.4
     date: 2026-12-01
     fixed:
