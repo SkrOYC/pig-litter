@@ -40,7 +40,7 @@ tickets:
         The registration inventory contains no team, observer, preview-peer, or native-member operations. The retained build and checks pass. Inspect the retained settings, state, terminal paths, entry points, and fixtures for consumers of the retired interfaces.
     flows: [run-constrained-orchestration, exchange-peer-messages, launch-detached-session, follow-and-steer-child]
     certainty: assumed
-    status: planned
+    status: done
   - id: PL-A002
     title: Prune incompatible dependent-session and delivery behavior
     type: Chore
@@ -61,7 +61,7 @@ tickets:
         The retained entry point reaches only supported registration paths. Source review and the retained suite show no callers of the removed host interfaces and no executable expectations for the retired preview behavior. Preserve coverage for retained behavior and verify the remaining pinned declaration paths.
     flows: [delegate-work, coordinate-nested-work, control-child-lifecycle, halt-and-recover-tree, run-constrained-orchestration]
     certainty: assumed
-    status: planned
+    status: done
   - id: PL-A003
     title: Replace the patched build with released PiG
     type: Chore
@@ -93,7 +93,7 @@ tickets:
         From a clean checkout, run scripts/test-pig-litter.sh and the existing native platform registration workflow adapted to the released host. Record the release asset checksums, host build, module versions, retained platform builds and tags, and registration inventory. The patch, manifest, and override paths are absent. The inventory identifies the pruned extension and omits retired operations. This evidence covers registration and the toolchain cutover.
     flows: [run-constrained-orchestration]
     certainty: assumed
-    status: planned
+    status: done
   - id: PL-A004
     title: Align active documentation with the pruned checkout
     type: Chore
@@ -113,4 +113,39 @@ tickets:
       evidence: Every documented setup, tool, and verification entry point resolves to a retained interface, and live instructions contain no patched build, retired tool, or preview settings path.
     flows: [run-constrained-orchestration]
     certainty: assumed
-    status: planned
+    status: done
+closeout:
+  tickets_completed: [PL-A001, PL-A002, PL-A003, PL-A004]
+  tickets_deferred: []
+  points_completed: 17
+  spec_patches:
+    - path: tech-spec/guidelines.md
+      summary: Record stock registration and the four-runner verification result while retaining the full compatibility meter.
+      commit: b0e39c37930d5ef365f65d9c103e777260d8d96a
+    - path: tech-spec/stack.yaml
+      summary: Reflect the released extension SDK used by both Go modules.
+      commit: b0e39c37930d5ef365f65d9c103e777260d8d96a
+  changelog_entries:
+    - directory: tasks
+      type: removed
+      text: Retired the patched preview runtime, legacy collaboration surfaces, and their dedicated fixtures.
+    - directory: tasks
+      type: changed
+      text: Verified Pig Litter registration on released PiG and SDK 0.8.0 on native Linux and macOS, each on amd64 and arm64.
+  candidate_terms: []
+  routed_upstream: []
+  follow_ups: []
+  settled: []
+  code_decisions:
+    - summary: The source extension factory and standalone launcher expose one status command and register zero agent tools in the stock baseline.
+      kind: pattern
+      paths: [extensions/pig-litter/adapter.go, scripts/cmd/pig-litter/main.go, piglet.yaml]
+      commit: 08ba298b3128df862f41fd04efceb93a4e359aeb
+    - summary: Native verification compares the host-staged SDK with the released Go module and checks host-managed source builds separately from cgo-enabled standalone builds.
+      kind: pattern
+      paths: [scripts/check-pig-extension.sh, scripts/verify-pig-platforms.sh]
+      commit: 08ba298b3128df862f41fd04efceb93a4e359aeb
+    - summary: The stock macOS source runner disables cgo, so retained process-path inspection needs a supported source-runner path for Epic H. The retained iTerm2 helper also expects an argument after the executable when verifying pane identity. Epic H owns exercising its actual launch arguments and cleanup.
+      kind: other
+      paths: [extensions/pig-litter/process_path_darwin_nocgo.go, extensions/pig-litter/team_iterm.go]
+      commit: 08ba298b3128df862f41fd04efceb93a4e359aeb
