@@ -20,13 +20,36 @@ shift 4
 if [[ $# -gt 0 ]]; then shift; fi
 mkdir -p "$evidence_dir"
 evidence_dir="$(cd "$evidence_dir" && pwd -P)"
+scratch_dir=
+build_dir=
 
 finish() {
   result_code=$?
-  trap - EXIT
-  if [[ -n "${build_dir:-}" && "$build_dir" != "${scratch_dir:-}" ]]; then rm -rf "$build_dir"; fi
-  if [[ -n "${scratch_dir:-}" ]]; then rm -rf "$scratch_dir"; fi
-  printf 'exit_code=%s\n' "$result_code" > "$evidence_dir/result.txt"
+  cleanup_failed=0
+  trap - EXIT ERR
+  if [[ -n "${build_dir:-}" && -d "$build_dir/go-mod" ]]; then
+    if ! GOMODCACHE="$build_dir/go-mod" GOTOOLCHAIN=local GOENV=off GOFLAGS= GOWORK=off go clean -modcache; then
+      printf 'failed to clean temporary Go module cache: %s\n' "$build_dir/go-mod" >&2
+      cleanup_failed=1
+    fi
+  fi
+  if [[ -n "${build_dir:-}" && "$build_dir" != "${scratch_dir:-}" ]]; then
+    if ! rm -rf "$build_dir"; then
+      printf 'failed to remove temporary build directory: %s\n' "$build_dir" >&2
+      cleanup_failed=1
+    fi
+  fi
+  if [[ -n "${scratch_dir:-}" ]]; then
+    if ! rm -rf "$scratch_dir"; then
+      printf 'failed to remove temporary scratch directory: %s\n' "$scratch_dir" >&2
+      cleanup_failed=1
+    fi
+  fi
+  if [[ "$cleanup_failed" -ne 0 && "$result_code" -eq 0 ]]; then result_code=1; fi
+  if ! printf 'exit_code=%s\ncleanup_failed=%s\n' "$result_code" "$cleanup_failed" > "$evidence_dir/result.txt"; then
+    printf 'failed to write verification result: %s\n' "$evidence_dir/result.txt" >&2
+    if [[ "$result_code" -eq 0 ]]; then result_code=1; fi
+  fi
   if [[ "$result_code" -ne 0 ]]; then
     git -C "$root_dir" status --short > "$evidence_dir/failure-git-status.txt" || true
   fi
