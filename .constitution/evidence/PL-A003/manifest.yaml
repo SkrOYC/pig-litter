@@ -1,0 +1,14 @@
+owner: PL-A003
+mode: runbook_probe
+produced:
+  date: 2026-12-02
+  commit: 88b5c2c62fa4eca003c752872eccd2e815d3985e
+  command: >-
+    gh workflow run verify-pig-platforms.yml --ref CANDIDATE_REF -f candidate_sha=CANDIDATE_SHA
+  host: GitHub Actions native Linux and macOS, amd64 and arm64
+result: pass
+pass_criteria: >-
+  The retained Go suite passes in a clean checkout. All four native jobs check the released archive checksum and Nix pin, host build identity, Go module versions, build configurations, and the loaded Pig Litter command and tool inventory. The patched source, manifest, and workspace bridge paths are absent, and cleanup succeeds.
+files:
+  - path: registration.md
+    role: summary
